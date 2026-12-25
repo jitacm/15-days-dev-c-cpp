@@ -118,6 +118,15 @@ Each row suggests a separate issue and a way to verify the change.
 3. Follow the existing C99 style. Keep menu handling in `main.c` and parking logic in `parking.c`.
 4. Compile with warnings enabled. Exercise normal and invalid inputs, including an empty lot, a full lot and reuse of a released slot.
 5. Open a pull request linking the issue. Include the steps you tested and a short console example. Update this guide if the workflow changes.
+## Quick Testing Checklist
+
+Before submitting a pull request for ParkEase, verify these basics:
+
+- **Empty lot check:** Choose option `3` (Display Parked Vehicles) and option `4` (Check Parking Availability) before adding any vehicles to confirm the empty-lot message and `0` occupied / `20` free counts.
+- **Duplicate registration:** Try entering the same vehicle registration twice (including different casing, spaces, or hyphens) and verify the duplicate entry is rejected.
+- **Unknown exit:** Choose option `2` (Vehicle Exit) with a registration that is not parked and confirm the lot records remain unchanged.
+- **Slot reuse:** After removing a vehicle, add a new vehicle into that same released slot and verify the occupied and free counts update properly.
+- **Session reset:** Confirm that exiting via option `5` clears all in-memory records as expected.
 
 ## Current Limitations
 
