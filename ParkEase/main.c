@@ -11,7 +11,8 @@ static void displayMenu(void)
     puts("2. Vehicle Exit");
     puts("3. Display Parked Vehicles");
     puts("4. Check Parking Availability");
-    puts("5. Exit Application");
+    puts("5. Lookup Individual Parking Slot");
+    puts("6. Exit Application");
     puts("=========================================");
 }
 
@@ -21,8 +22,8 @@ int main(void)
 
     while (!feof(stdin) && !ferror(stdin)) {
         displayMenu();
-        int choice = readChoice("Enter your choice: ", 5);
-        if (choice == 0 || choice == 5)
+        int choice = readChoice("Enter your choice: ", 6);
+        if (choice == 0 || choice == 6)
             break;
 
         switch (choice) {
@@ -30,6 +31,7 @@ int main(void)
             case 2: vehicleExit(slots); break;
             case 3: displayVehicles(slots); break;
             case 4: checkAvailability(slots); break;
+            case 5: lookupSlot(slots); break;
         }
     }
 
