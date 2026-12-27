@@ -21,4 +21,5 @@ void rooms(const Hotel *desk, int onlyFree);
 void book(Hotel *desk);
 void bookings(const Hotel *desk);
 void checkout(Hotel *desk);
+void occupancySummary(const Hotel *desk);
 #endif
