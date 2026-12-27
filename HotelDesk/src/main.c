@@ -8,9 +8,9 @@ int main(void) {
     while (!feof(stdin) && !ferror(stdin)) {
         puts("\nHotelDesk  ---------------------------\n1. View All Rooms\n2. "
              "View Available Rooms\n3. Book a Room\n4. View Current "
-             "Bookings\n5. Customer Checkout\n6. Exit");
-        int choice = number("Choice: ", 1, 6);
-        if (!choice || choice == 6)
+             "Bookings\n5. Customer Checkout\n6. Occupancy Summary\n7. Exit");
+        int choice = number("Choice: ", 1, 7);
+        if (!choice || choice == 7)
             break;
         switch (choice) {
         case 1:
@@ -27,6 +27,9 @@ int main(void) {
             break;
         case 5:
             checkout(&desk);
+            break;
+        case 6:
+            occupancySummary(&desk);
             break;
         }
     }
