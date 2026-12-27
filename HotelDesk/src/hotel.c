@@ -107,3 +107,15 @@ void checkout(Hotel *desk) {
     r->guest = (Customer){0};
     puts("Checkout complete. Room available.");
 }
+void occupancySummary(const Hotel *desk) {
+    int occupied = 0;
+    for (int i = 0; i < ROOMS; i++)
+        if (desk->rooms[i].guest.id)
+            occupied++;
+    int available = ROOMS - occupied;
+    int percent = occupied * 100 / ROOMS;
+    printf("Total rooms: %d\n", ROOMS);
+    printf("Occupied rooms: %d\n", occupied);
+    printf("Available rooms: %d\n", available);
+    printf("Occupancy: %d%%\n", percent);
+}
