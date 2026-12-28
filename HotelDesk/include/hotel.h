@@ -18,6 +18,7 @@ typedef struct {
 } Hotel;
 Hotel initialHotel(void);
 void rooms(const Hotel *desk, int onlyFree);
+void roomsByCategory(const Hotel *desk, const char *category);
 void book(Hotel *desk);
 void bookings(const Hotel *desk);
 void checkout(Hotel *desk);
