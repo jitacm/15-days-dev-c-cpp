@@ -1,0 +1,7 @@
+Candidate ID|Name|Group
+1|Ira Bell|Maple
+2|Sam Noor|Cedar
+
+Voter ID|Name
+11|Lee Rai
+12|Ash Day

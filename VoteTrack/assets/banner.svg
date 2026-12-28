@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img" aria-labelledby="title">
+<title id="title">VoteTrack — Election Management Simulator</title>
+<defs>
+<linearGradient id="bg" x2="1" y2=".4">
+<stop stop-color="#142eac"/>
+<stop offset="1" stop-color="#215eea"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="1600" height="500" rx="0" fill="url(#bg)"/>
+<path d="M800 500L1150 0H1600V500Z" fill="#123cbd" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="1220" cy="244" r="210" fill="#336cfa"/>
+<rect x="1000" y="237" width="402" height="200" rx="18" fill="#ffffff"/>
+<rect x="974" y="196" width="454" height="64" rx="14" fill="#94ecff"/>
+<rect x="1068" y="218" width="265" height="14" rx="7" fill="#142eac"/>
+<g transform="translate(1092 74) rotate(-12)">
+<rect x="0" y="0" width="200" height="150" rx="10" fill="#ffffff"/>
+<path d="M50 66L84 98L151 34" fill="none" stroke="#215eea" stroke-width="17" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<rect x="1080" y="367" width="40" height="32" rx="6" fill="#215eea"/>
+<rect x="1147" y="325" width="40" height="74" rx="6" fill="#215eea"/>
+<rect x="1214" y="285" width="40" height="114" rx="6" fill="#215eea"/>
+<rect x="1281" y="310" width="40" height="89" rx="6" fill="#215eea"/>
+<g transform="translate(911 136) rotate(12)">
+<rect x="0" y="0" width="110" height="73" rx="10" fill="#ffffff"/>
+<circle cx="24" cy="29" r="11" fill="#215eea"/>
+<rect x="45" y="23" width="49" height="9" rx="0" fill="#215eea"/>
+<rect x="18" y="49" width="75" height="6" rx="0" fill="#215eea"/>
+</g>
+<g transform="translate(1416 49) rotate(12)">
+<rect x="0" y="0" width="110" height="73" rx="10" fill="#ffffff"/>
+<circle cx="24" cy="29" r="11" fill="#215eea"/>
+<rect x="45" y="23" width="49" height="9" rx="0" fill="#215eea"/>
+<rect x="18" y="49" width="75" height="6" rx="0" fill="#215eea"/>
+</g>
+<text x="83" y="156" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="600" fill="#94ecff">FICTIONAL BALLOTS   /   C11</text>
+<text x="75" y="286" font-family="DejaVu Sans, sans-serif" font-size="114" font-weight="600" fill="#ffffff">VoteTrack</text>
+<text x="83" y="356" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="400" fill="#ffffff">Election Management Simulator</text>
+</svg>
