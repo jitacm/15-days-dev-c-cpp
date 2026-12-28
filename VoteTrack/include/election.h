@@ -24,4 +24,6 @@ void candidates(const Election *poll);
 void addVoter(Election *poll);
 void cast(Election *poll);
 void results(const Election *poll);
+void turnout(const Election *poll);
 #endif
+
