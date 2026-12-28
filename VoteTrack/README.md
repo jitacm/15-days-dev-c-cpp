@@ -149,8 +149,8 @@ flowchart TD
 | 3 | Register Voter | Enter fictional voter ID and name |
 | 4 | Cast Vote | Enter voter ID, select candidate ID and confirm |
 | 5 | View Results | Inspect totals and the lead |
-| 6 | Exit | End the session |
-
+| 6 | Turnout Report | View registered voters, votes cast, turnout percentage and pending voters |
+| 7 | Exit | End the session |
 ## Installation Guide
 
 Run from the project directory with a C11 compiler. On Windows use MinGW-w64 with its bin directory on PATH. On Linux install GCC and G++ from your distribution. On macOS install the Command Line Tools with `xcode-select --install`. With Clang, substitute `clang` for `gcc`. 
