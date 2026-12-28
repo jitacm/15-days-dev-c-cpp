@@ -16,6 +16,7 @@ void vehicleEntry(Vehicle slots[]);
 void vehicleExit(Vehicle slots[]);
 void displayVehicles(const Vehicle slots[]);
 void checkAvailability(const Vehicle slots[]);
+void lookupSlot(const Vehicle slots[]);
 int findVehicle(const Vehicle slots[], const char *number);
 int isParkingFull(const Vehicle slots[]);
 int isSlotAvailable(const Vehicle slots[], int slotNumber);
