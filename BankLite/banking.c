@@ -267,3 +267,22 @@ void displayAllAccounts(const Account accounts[], int count)
     }
     printf("Total accounts: %d\n", count);
 }
+    void showHighestBalanceAccount(const Account accounts[], int count)
+{
+    if (count <= 0) {
+        printf("\nNo accounts found.\n");
+        return;
+    }
+
+    int highestIndex = 0;
+
+    for (int i = 1; i < count; i++) {
+        if (accounts[i].balancePaise > accounts[highestIndex].balancePaise) {
+            highestIndex = i;
+        }
+    }
+
+    printf("\nHighest balance account:\n");
+    printDetails(&accounts[highestIndex]);
+}
+
