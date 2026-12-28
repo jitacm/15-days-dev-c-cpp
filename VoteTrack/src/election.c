@@ -14,7 +14,18 @@ static int voterIndex(const Election *poll, int id) {
             return i;
     return -1;
 }
+static int votingStarted(const Election *poll) {
+    for (int i = 0; i < poll->registered; i++)
+        if (poll->voters[i].voted)
+            return 1;
+    return 0;
+}
 void addCandidate(Election *poll) {
+    // A late candidate would not be on the ballot earlier voters saw.
+    if (votingStarted(poll)) {
+        puts("Voting has started. Candidate registration is closed.");
+        return;
+    }
     if (poll->size == MAX_CANDIDATES) {
         puts("Candidate limit reached.");
         return;
