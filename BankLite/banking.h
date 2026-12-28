@@ -17,5 +17,6 @@ void withdrawMoney(Account accounts[], int count);
 void checkBalance(const Account accounts[], int count);
 void displayAccountDetails(const Account accounts[], int count);
 void displayAllAccounts(const Account accounts[], int count);
+void displayHighestBalance(const Account accounts[], int count);
 
 #endif
