@@ -72,6 +72,27 @@ static bool validLine(const string &s) {
     }
     return true;
 }
+void TextEditor::findText() const {
+    const auto query = text("Search text: ", 512);
+    if (query.empty()) {
+        cout << "Search text cannot be empty.\n";
+        return;
+    }
+    if (!validLine(query))
+        return;
+
+    size_t matches = 0;
+    for (size_t i = 0; i < lines.size(); ++i) {
+        if (lines[i].find(query) != string::npos) {
+            cout << "Match on line " << i + 1 << " | " << lines[i] << '\n';
+            ++matches;
+        }
+    }
+    if (matches == 0)
+        cout << "No matches found.\n";
+    else
+        cout << "Found " << matches << " matching line(s).\n";
+}
 void TextEditor::append() {
     if (lines.size() >= 100000) {
         cout << "Line limit reached.\n";

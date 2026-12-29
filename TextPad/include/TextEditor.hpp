@@ -15,6 +15,7 @@ class TextEditor {
     void newDocument();
     void open();
     void view() const;
+    void findText() const;
     void append();
     void edit();
     void removeLine();
