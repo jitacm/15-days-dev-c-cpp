@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="500" viewBox="0 0 1600 500" role="img" aria-labelledby="title">
+<title id="title">TextPad — Command-Line Text Editor</title>
+<defs>
+<linearGradient id="bg" x2="1" y2=".4">
+<stop stop-color="#22103d"/>
+<stop offset="1" stop-color="#50297d"/>
+</linearGradient>
+</defs>
+<rect x="0" y="0" width="1600" height="500" rx="0" fill="url(#bg)"/>
+<rect x="870" y="48" width="610" height="391" rx="26" fill="#6af8ef"/>
+<rect x="874" y="52" width="602" height="383" rx="23" fill="#22103d"/>
+<circle cx="919" cy="90" r="9" fill="#ff819d"/>
+<circle cx="951" cy="90" r="9" fill="#ffe4a1"/>
+<circle cx="983" cy="90" r="9" fill="#6af8ef"/>
+<rect x="877" y="122" width="597" height="2" rx="0" fill="#50297d"/>
+<text x="918" y="202" font-family="DejaVu Sans, sans-serif" font-size="49" font-weight="600" fill="#6af8ef">&gt;_</text>
+<rect x="925" y="237" width="260" height="11" rx="5" fill="#ffffff"/>
+<rect x="925" y="278" width="181" height="11" rx="5" fill="#6af8ef"/>
+<rect x="925" y="319" width="318" height="11" rx="5" fill="#ffffff"/>
+<rect x="925" y="360" width="139" height="11" rx="5" fill="#6af8ef"/>
+<rect x="1076" y="346" width="5" height="39" rx="0" fill="#6af8ef"/>
+<path d="M1265 157H1445L1524 236V455H1265Z" fill="#ffffff" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1445 157V236H1524Z" fill="#caa9fb" stroke="none" stroke-width="0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1300" y="266" width="162" height="9" rx="4" fill="#50297d"/>
+<rect x="1300" y="300" width="162" height="9" rx="4" fill="#50297d"/>
+<rect x="1300" y="334" width="162" height="9" rx="4" fill="#50297d"/>
+<rect x="1300" y="368" width="162" height="9" rx="4" fill="#50297d"/>
+<path d="M1398 406L1412 363L1548 227L1576 255L1440 391Z" fill="#6af8ef" stroke="#22103d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="80" y="167" font-family="DejaVu Sans, sans-serif" font-size="32" font-weight="400" fill="#6af8ef">~/ documents</text>
+<text x="70" y="292" font-family="DejaVu Sans, sans-serif" font-size="118" font-weight="600" fill="#ffffff">TextPad</text>
+<rect x="617" y="207" width="8" height="101" rx="0" fill="#6af8ef"/>
+<text x="80" y="370" font-family="DejaVu Sans, sans-serif" font-size="38" font-weight="400" fill="#6af8ef">Command-Line Text Editor</text>
+</svg>

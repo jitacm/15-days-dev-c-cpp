@@ -1,0 +1,8 @@
+/textpad
+*.exe
+*.o
+*.obj
+*.dSYM/
+.vscode/
+.idea/
+.DS_Store
