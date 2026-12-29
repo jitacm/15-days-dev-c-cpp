@@ -24,3 +24,4 @@ Verification records reflect scripted replay of the manual steps on Linux using 
 | TE-16 | Exit warning | Fresh session with sample data | 4 → Draft → 9 → n → 3 → 9 → y | Enter sequence, check exit warning | 1 \| Draft | Passed on Linux |
 | TE-17 | Invalid choice | Fresh session with sample data | abc → 0 → 999999999999999999999999 → 9 | Enter sequence, check invalid choice | from 1 to 9 | Passed on Linux |
 | TE-18 | Input ends | Fresh session with sample data | 4 → Draft → EOF | Enter sequence, check input ends | Unsaved edits lost | Passed on Linux |
+| TE-19 | Find text | Fresh session with sample data | 2 → data/notes.txt → 7 → Field → 7 → missing → 7 →  → 10 | Search for existing text, missing text, and empty query | Found on line 1 · No matches found · Search text cannot be empty | Not yet verified |

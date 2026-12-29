@@ -1,11 +1,15 @@
+
 #ifndef TEXT_EDITOR_HPP
 #define TEXT_EDITOR_HPP
+
 #include <string>
 #include <vector>
+
 class TextEditor {
     std::vector<std::string> lines;
     std::string filename;
     bool dirty = false;
+
     int selectLine() const;
 
   public:
@@ -18,6 +22,8 @@ class TextEditor {
     void append();
     void edit();
     void removeLine();
+    void findText() const;
     void save(bool as);
 };
+
 #endif
