@@ -92,12 +92,25 @@ void cast(Election *poll) {
     poll->voters[v].voted = 1;
     puts("Vote recorded.");
 }
+// Shares use votes cast as the denominator, rounded to one decimal place.
+static void printShare(int votes, int total) {
+    char text[16] = "-";
+    if (total) {
+        int tenths = (votes * 1000 + total / 2) / total;
+        snprintf(text, sizeof text, "%d.%d%%", tenths / 10, tenths % 10);
+    }
+    printf("%-7s ", text);
+}
 void results(const Election *poll) {
-    int highest = 0, leaders = 0;
-    puts("ID      Votes   Candidate");
+    int highest = 0, leaders = 0, total = 0;
+    for (int i = 0; i < poll->size; i++)
+        total += poll->choices[i].votes;
+    puts("ID      Votes   Share   Candidate");
     for (int i = 0; i < poll->size; i++) {
         const Candidate *c = &poll->choices[i];
-        printf("%-7d %-7d %s\n", c->id, c->votes, c->name);
+        printf("%-7d %-7d ", c->id, c->votes);
+        printShare(c->votes, total);
+        puts(c->name);
         if (c->votes > highest) {
             highest = c->votes;
             leaders = 1;

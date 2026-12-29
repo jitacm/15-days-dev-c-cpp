@@ -213,9 +213,9 @@ Voter ID: ID      Candidate                       Group
 2       Sam Noor                        Cedar
 Candidate ID: Selection: Sam Noor
 Submit vote [y/N]: Vote recorded.
-ID      Votes   Candidate
-1       1       Ira Bell
-2       1       Sam Noor
+ID      Votes   Share   Candidate
+1       1       50.0%   Ira Bell
+2       1       50.0%   Sam Noor
 Tie:
 Ira Bell (ID 1)
 Sam Noor (ID 2)
@@ -230,6 +230,8 @@ Unknown candidate.
 ## Algorithms and Business Logic
 
 Track the largest count and the number of candidates at that count. A larger tally resets the leader count. A second pass prints matching candidates. Counts 1, 1 give a tie. Counts 0, 0 give no winner.
+
+A share divides a candidate's votes by all votes cast and rounds to one decimal place. Registered voters who have not voted are not counted. Rounded shares may not add up to exactly 100%. With no votes cast the share column shows `-`.
 
 ## Time and Space Complexity
 
