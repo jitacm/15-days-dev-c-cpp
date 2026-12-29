@@ -22,5 +22,9 @@ Verification records reflect scripted replay of the manual steps on Linux using 
 | TE-14 | Decline open | Fresh session with sample data | 4 → Keep → 2 → data/notes.txt → n → 3 → 9 → y | Enter sequence, check decline open | 1 \| Keep | Passed on Linux |
 | TE-15 | Empty line | Fresh session with sample data | 4 →  → 7 → out.txt → 2 → out.txt → 9 | Enter sequence, check empty line | Opened 1 lines. | Passed on Linux |
 | TE-16 | Exit warning | Fresh session with sample data | 4 → Draft → 9 → n → 3 → 9 → y | Enter sequence, check exit warning | 1 \| Draft | Passed on Linux |
-| TE-17 | Invalid choice | Fresh session with sample data | abc → 0 → 999999999999999999999999 → 9 | Enter sequence, check invalid choice | from 1 to 9 | Passed on Linux |
+| TE-17 | Invalid choice | Fresh session with sample data | abc → 0 → 999999999999999999999999 → 9 | Enter sequence, check invalid choice | from 1 to 11 | Passed on Linux |
 | TE-18 | Input ends | Fresh session with sample data | 4 → Draft → EOF | Enter sequence, check input ends | Unsaved edits lost | Passed on Linux |
+| TE-19 | Find text | Fresh session with sample data | 2 → data/notes.txt → 10 → e → n → 9 | Enter sequence, check find text | Line 1, matches 2 \| Field notes · Line 2, matches 5 \| Meet at the east gate. · Total matches 8, lines 3. | Passed on Windows |
+| TE-20 | Replace all | Fresh session with sample data | 2 → data/notes.txt → 11 → NOTE → y → memo → y → 3 → 9 → y | Enter sequence, check replace all | Matches replaced: 2. · 1 \| Field memos · 3 \| Bring a memobook. · Discard unsaved changes | Passed on Windows |
+| TE-21 | Decline replace | Fresh session with sample data | 2 → data/notes.txt → 11 → note → n → memo → n → 3 → 9 | Enter sequence, check decline replace | Nothing replaced. · 1 \| Field notes · Session closed. | Passed on Windows |
+| TE-22 | Search without a match | Fresh session with sample data | 10 → 2 → data/notes.txt → 10 →  → 10 → Field  notes → n → 11 → zebra → n → 9 | Enter sequence, check search without a match | Empty document. · Enter some text to find. · No matches. · No matches. · Session closed. | Passed on Windows |

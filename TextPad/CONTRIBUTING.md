@@ -14,7 +14,7 @@ Fork [the repository](https://github.com/jitacm/15-days-dev-c-cpp) with GitHubâ€
 git clone https://github.com/YOUR-USERNAME/15-days-dev-c-cpp.git
 cd 15-days-dev-c-cpp/TextPad
 git switch -c feature/textpad-undo-redo
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/TextEditor.cpp src/Utils.cpp -o textpad
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/TextEditor.cpp src/TextSearch.cpp src/Utils.cpp -o textpad
 ```
 
 Use descriptive lowercase branch names such as `feature/textpad-topic`, `fix/textpad-topic` and `docs/textpad-topic`. Start with `./textpad` or `.\textpad.exe` in PowerShell.

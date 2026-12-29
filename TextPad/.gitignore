@@ -1,4 +1,5 @@
 /textpad
+/textsearch_test
 *.exe
 *.o
 *.obj
