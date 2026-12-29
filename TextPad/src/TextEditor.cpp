@@ -4,6 +4,8 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <cctype>
+#include <sstream>
 using namespace std;
 namespace fs = std::filesystem;
 
@@ -143,4 +145,100 @@ void TextEditor::save(bool as) {
     filename = path;
     dirty = false;
     cout << "Saved " << filename << ".\n";
+}
+static string lowerCase(const string &s) {
+    string result = s;
+    for (char &ch : result)
+        ch = static_cast<char>(tolower(static_cast<unsigned char>(ch)));
+    return result;
+}
+void TextEditor::findText() const {
+    if (lines.empty()) {
+        cout << "Empty document.\n";
+        return;
+    }
+    auto query = text("Find: ", 512);
+    if (query.empty()) {
+        cout << "Nothing to search.\n";
+        return;
+    }
+    string needle = lowerCase(query);
+    size_t totalMatches = 0;
+    size_t matchedLines = 0;
+    for (size_t i = 0; i < lines.size(); i++) {
+        string haystack = lowerCase(lines[i]);
+        size_t count = 0;
+        size_t pos = haystack.find(needle);
+        while (pos != string::npos) {
+            count++;
+            pos = haystack.find(needle, pos + needle.size());
+        }
+        if (count > 0) {
+            matchedLines++;
+            totalMatches += count;
+            cout << setw(5) << i + 1 << " | " << lines[i] << "  ("
+                 << count << (count == 1 ? " match" : " matches") << ")\n";
+        }
+    }
+    if (totalMatches == 0)
+        cout << "No matches for \"" << query << "\".\n";
+    else
+        cout << "Found " << totalMatches
+             << (totalMatches == 1 ? " match" : " matches") << " in "
+             << matchedLines
+             << (matchedLines == 1 ? " line" : " lines") << ".\n";
+}
+void TextEditor::statistics() const {
+    if (lines.empty()) {
+        cout << "Empty document.\n";
+        return;
+    }
+    size_t blankLines = 0;
+    size_t words = 0;
+    size_t characters = 0;
+    size_t charactersNoSpaces = 0;
+    size_t sentences = 0;
+    size_t longestLine = 0;
+    size_t longestLength = 0;
+    for (size_t i = 0; i < lines.size(); i++) {
+        const string &row = lines[i];
+        characters += row.size();
+        if (row.size() > longestLength) {
+            longestLength = row.size();
+            longestLine = i + 1;
+        }
+        bool blank = true;
+        for (char ch : row) {
+            if (!isspace(static_cast<unsigned char>(ch))) {
+                blank = false;
+                charactersNoSpaces++;
+            }
+            if (ch == '.' || ch == '!' || ch == '?')
+                sentences++;
+        }
+        if (blank)
+            blankLines++;
+        istringstream stream(row);
+        string word;
+        while (stream >> word)
+            words++;
+    }
+    size_t textLines = lines.size() - blankLines;
+    cout << "Document Statistics\n";
+    cout << "-------------------\n";
+    cout << "File: " << (filename.empty() ? "[untitled]" : filename)
+         << '\n';
+    cout << "Total lines: " << lines.size() << '\n';
+    cout << "Text lines: " << textLines << '\n';
+    cout << "Blank lines: " << blankLines << '\n';
+    cout << "Words: " << words << '\n';
+    cout << "Characters: " << characters << '\n';
+    cout << "Characters (no spaces): " << charactersNoSpaces << '\n';
+    cout << "Sentences: " << sentences << '\n';
+    cout << "Longest line: " << longestLine << " (" << longestLength
+         << " characters)\n";
+    if (textLines > 0)
+        cout << "Average words per text line: " << fixed
+             << setprecision(2)
+             << static_cast<double>(words) / textLines << '\n';
 }

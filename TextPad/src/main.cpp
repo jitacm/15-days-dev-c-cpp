@@ -11,9 +11,10 @@ int main() {
             app.status();
             std::cout << "1. New Document\n2. Open Document\n3. View "
                          "Document\n4. Add Line\n5. Edit Line\n6. Delete "
-                         "Line\n7. Save\n8. Save As\n9. Exit\n";
-            int choice = number("Choice: ", 1, 9);
-            if (choice == 9) {
+                         "Line\n7. Save\n8. Save As\n9. Find Text\n"
+                         "10. Document Statistics\n11. Exit\n";
+            int choice = number("Choice: ", 1, 11);
+            if (choice == 11) {
                 if (!app.mayDiscard())
                     continue;
                 break;
@@ -42,6 +43,12 @@ int main() {
                 break;
             case 8:
                 app.save(true);
+                break;
+            case 9:
+                app.findText();
+                break;
+            case 10:
+                app.statistics();
                 break;
             }
         }
