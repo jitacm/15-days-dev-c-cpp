@@ -1,4 +1,5 @@
 #include "TextEditor.hpp"
+#include "TextSearch.hpp"
 #include "Utils.hpp"
 #include <filesystem>
 #include <fstream>
@@ -109,6 +110,69 @@ void TextEditor::removeLine() {
     lines.erase(lines.begin() + i);
     dirty = true;
     cout << "Line deleted.\n";
+}
+bool TextEditor::askSearch(string &query, bool &ignoreCase) const {
+    if (lines.empty()) {
+        cout << "Empty document.\n";
+        return false;
+    }
+    query = line("Find: ");
+    if (query.empty()) {
+        cout << "Enter some text to find.\n";
+        return false;
+    }
+    if (!validLine(query))
+        return false;
+    ignoreCase = confirm("Ignore case?");
+    return true;
+}
+void TextEditor::find() const {
+    string query;
+    bool ignoreCase = false;
+    if (!askSearch(query, ignoreCase))
+        return;
+    size_t matches = 0, rows = 0;
+    for (size_t i = 0; i < lines.size(); i++) {
+        const auto found = countMatches(lines[i], query, ignoreCase);
+        if (found == 0)
+            continue;
+        matches += found;
+        rows++;
+        cout << "Line " << i + 1 << ", matches " << found << " | " << lines[i]
+             << '\n';
+    }
+    if (matches == 0)
+        cout << "No matches.\n";
+    else
+        cout << "Total matches " << matches << ", lines " << rows << ".\n";
+}
+void TextEditor::replaceAll() {
+    string query;
+    bool ignoreCase = false;
+    if (!askSearch(query, ignoreCase))
+        return;
+    size_t matches = 0;
+    for (const auto &row : lines)
+        matches += countMatches(row, query, ignoreCase);
+    if (matches == 0) {
+        cout << "No matches.\n";
+        return;
+    }
+    const auto replacement = line("Replace with: ");
+    if (!validLine(replacement))
+        return;
+    if (!confirm("Replace " + to_string(matches) + " matches?")) {
+        cout << "Nothing replaced.\n";
+        return;
+    }
+    for (auto &row : lines) {
+        auto updated = replaceMatches(row, query, replacement, ignoreCase);
+        if (updated != row) {
+            row.swap(updated);
+            dirty = true;
+        }
+    }
+    cout << "Matches replaced: " << matches << ".\n";
 }
 void TextEditor::save(bool as) {
     auto path = as || filename.empty() ? text("Save path: ", 512) : filename;

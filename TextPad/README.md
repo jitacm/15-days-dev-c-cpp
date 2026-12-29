@@ -66,7 +66,7 @@ Observe how a vector shifts after erasure and how stream checks and a dirty flag
 | C++17 | Program structure | TextEditor module and the menu |
 | Standard streams and strings | Text input | getline and istringstream check complete responses |
 | Vectors and filesystem | Data management | Preserve blank lines and spacing |
-| g++ and optional Make | Build | Compile the three translation units together |
+| g++ and optional Make | Build | Compile the four translation units together |
 
 ## Programming Concepts
 
@@ -107,11 +107,11 @@ flowchart TD
 
 ## Project Folder Structure
 
-- **include/** — TextEditor.hpp, Utils.hpp
-- **src/** — main.cpp, TextEditor.cpp, Utils.cpp
+- **include/** — TextEditor.hpp, TextSearch.hpp, Utils.hpp
+- **src/** — main.cpp, TextEditor.cpp, TextSearch.cpp, Utils.cpp
 - **data/** — notes.txt
 - **assets/** — banner.svg
-- **tests/** — TEST_CASES.md
+- **tests/** — TEST_CASES.md, test_text_search.cpp
 - **Project root** — README.md, CONTRIBUTING.md, Makefile and .gitignore
 
 ## File-by-File Explanation
@@ -121,11 +121,13 @@ flowchart TD
 | [src/main.cpp](src/main.cpp) | Welcome screen, choice dispatch and session exit. |
 | [src/TextEditor.cpp](src/TextEditor.cpp) | TextEditor owns the lines, filename and dirty state. open stages incoming rows. edit and removeLine use selectLine. save writes rows, closes the stream and then updates the filename and dirty flag. |
 | [include/TextEditor.hpp](include/TextEditor.hpp) | Types and public operations for TextEditor. |
+| [src/TextSearch.cpp](src/TextSearch.cpp), [include/TextSearch.hpp](include/TextSearch.hpp) | Matching and replacement rules, separate from the menu. |
 | [include/Utils.hpp](include/Utils.hpp) | Declarations for shared input functions. |
 | [src/Utils.cpp](src/Utils.cpp) | Line reading, numeric limits and yes/no confirmation. |
 | [data/notes.txt](data/notes.txt) | Open data/notes.txt directly. Each physical line becomes a separate string. Saved files persist. Unsaved edits, current path and cursor-free session state disappear on exit. |
 | [assets/banner.svg](assets/banner.svg) | Local vector artwork for this guide. |
 | [tests/TEST_CASES.md](tests/TEST_CASES.md) | Reproducible terminal sessions and verification status. |
+| [tests/test_text_search.cpp](tests/test_text_search.cpp) | Automated checks for matching and replacement. |
 | [Makefile](Makefile) | Build target and header dependencies. |
 | [.gitignore](.gitignore) | Local compiler and editor artifacts. |
 | [README.md](README.md) | Build guide and worked example. |
@@ -144,6 +146,8 @@ flowchart TD
 | 7 | Save | Write current path or request one |
 | 8 | Save As | Choose another destination |
 | 9 | Exit | End the session after reviewing unsaved edits |
+| 10 | Find Text | List each matching line and its number of matches |
+| 11 | Replace All | Count the matches, then replace them after confirmation |
 
 ## Installation Guide
 
@@ -162,7 +166,7 @@ g++ --version
 Compile directly from the folder containing the Makefile.
 
 ```sh
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/TextEditor.cpp src/Utils.cpp -o textpad
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/TextEditor.cpp src/TextSearch.cpp src/Utils.cpp -o textpad
 ```
 
 Alternatively, run `make` or `mingw32-make` on Windows with MinGW Make. Force a rebuild with `make -B`. To use Clang with Make, run `make -B CXX=clang++`.
@@ -210,6 +214,8 @@ File missing or inaccessible.
 
 Visible row k maps to index k − 1. Removing line 2 from three lines shifts the old third line into position 2. Save writes each row followed by a newline. The displayed numbers never enter the file.
 
+Searches are literal, run left to right and do not overlap. Searching `aa` in `aaaa` finds two matches. Spaces count, and an empty search is refused. Ignoring case affects the letters A to Z only. Replacement text is not searched again, so replacing `a` with `aa` doubles each `a` once. Leave the replacement empty to delete every match.
+
 ## Time and Space Complexity
 
 For B text bytes and L lines, reading, viewing and saving take O(B + L). Appending costs amortized O(length of new text + 1). Deletion shifts O(L) strings. Storage is O(B + L), plus the incoming document during open.
@@ -232,15 +238,21 @@ A failed open leaves the current buffer intact. Save As can redirect a failed wr
 
 ## Testing Instructions
 
+Run `make test`, or `mingw32-make test` on Windows, to check the search rules. Without Make, use the following command and run the program it creates.
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/test_text_search.cpp src/TextSearch.cpp -o textsearch_test
+```
+
 Build with warnings enabled. Replay the walkthrough and compare with the captured output. Restart for each row in [the manual test plan](tests/TEST_CASES.md). Use a disposable copy for file changes.
 
-The recorded Linux runs cover 18 scenarios. Address and undefined-behavior checks ran with leak detection disabled. Windows and macOS runs remain unverified.
+The recorded Linux runs cover the first 18 scenarios. Address and undefined-behavior checks ran with leak detection disabled. The search scenarios were replayed on Windows with Clang. macOS runs remain unverified.
 
 ## Contribution Opportunities
 
 The [contribution guide](CONTRIBUTING.md) describes 30 proposals with acceptance checks. Examples by area include the following.
 
-- **Core functionality** — Find text.
+- **Core functionality** — Duplicate a line.
 - **Algorithms** — Count words.
 - **Data structures** — Clipboard copy.
 - **File handling** — Statistics export.
@@ -261,7 +273,7 @@ At most 100000 lines and 512 bytes per entered path. Files must fit in memory. S
 | Symptom | Check |
 |---|---|
 | Compiler missing or wrong standard | Run `g++ --version` and check PATH. Keep `-std=c++17`. |
-| Header missing or unresolved symbol | Build in TextPad with `-Iinclude` and all three source files. |
+| Header missing or unresolved symbol | Build in TextPad with `-Iinclude` and all four source files. |
 | Sample path missing | Verify [data/notes.txt](data/notes.txt) relative to the project folder. Open data/notes. |
 | Permission denied | Build in a writable directory and check executable permissions. Use writable copies for file tests. |
 | Input rejected | Use lines 1 through the displayed count. Missing files preserve current edits. Directories and symbolic links are refused as save targets. NUL and escape bytes are rejected in documents. EOF ends the session, so save before closing input. |
