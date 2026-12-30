@@ -1,0 +1,12 @@
+# MemForge Sample Simulation: Basic Allocation & Coalescing
+# Demonstrates sequential allocation, release, and adjacent block merging.
+
+MEMORY 1024
+ALLOC 101 KernelCore 256
+ALLOC 102 FileSystem 128
+ALLOC 103 NetDaemon 256
+ALLOC 104 AudioSrv 128
+FREE 102
+FREE 103
+ALLOC 105 RenderEngine 320
+ALLOC 106 ShellHost 64

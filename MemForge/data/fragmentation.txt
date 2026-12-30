@@ -1,0 +1,16 @@
+# MemForge Sample Simulation: External Fragmentation
+# Creates non-adjacent free holes so total free memory exceeds a request
+# that still fails due to insufficient contiguous space.
+
+MEMORY 1024
+ALLOC 201 AuthSvc 200
+ALLOC 202 CacheNode 180
+ALLOC 203 LogWriter 220
+ALLOC 204 Indexer 160
+ALLOC 205 Telemetry 264
+FREE 201
+FREE 203
+FREE 205
+# Total free = 200 + 220 + 264 = 684 KB, largest contiguous = 264 KB
+ALLOC 206 VideoBuffer 350
+ALLOC 207 SmallWorker 120

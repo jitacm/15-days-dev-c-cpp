@@ -1,0 +1,18 @@
+# MemForge Sample Simulation: Strategy Comparison
+# Produces visibly different placement outcomes across First Fit, Best Fit, and Worst Fit.
+
+MEMORY 1000
+ALLOC 10 Init 100
+ALLOC 20 HoleA_Seed 200
+ALLOC 30 GuardA 50
+ALLOC 40 HoleB_Seed 150
+ALLOC 50 GuardB 50
+ALLOC 60 HoleC_Seed 350
+ALLOC 70 GuardC 100
+FREE 20
+FREE 40
+FREE 60
+# Free holes: 200 KB (addr 100), 150 KB (addr 350), 350 KB (addr 550)
+ALLOC 80 StreamProc 140
+ALLOC 90 BatchWorker 190
+ALLOC 100 CompilerJob 340

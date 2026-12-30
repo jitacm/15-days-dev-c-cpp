@@ -1,0 +1,17 @@
+*.o
+*.obj
+*.exe
+*.out
+*.a
+*.so
+*.dll
+*.dylib
+*.pdb
+build/
+bin/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+memforge
+memforge_tests
