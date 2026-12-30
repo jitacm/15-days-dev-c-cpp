@@ -6,7 +6,8 @@
 typedef enum {
     ALLOC_FIRST_FIT = 1,
     ALLOC_BEST_FIT = 2,
-    ALLOC_WORST_FIT = 3
+    ALLOC_WORST_FIT = 3,
+    ALLOC_NEXT_FIT = 4
 } AllocationStrategy;
 
 MemStatus mem_allocate(MemoryManager *mgr,

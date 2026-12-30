@@ -253,6 +253,29 @@ static bool test_memory_statistics_validation(void) {
     return true;
 }
 
+
+static bool test_next_fit_allocation(void) {
+    MemoryManager mgr;
+    mem_manager_construct(&mgr);
+    ASSERT_TRUE(mem_init(&mgr, 1000) == MEM_OK, "init");
+    ASSERT_TRUE(mem_allocate(&mgr, 1, "P1", 200, ALLOC_NEXT_FIT, NULL) == MEM_OK, "P1");
+    ASSERT_TRUE(mem_allocate(&mgr, 2, "P2", 200, ALLOC_NEXT_FIT, NULL) == MEM_OK, "P2");
+    ASSERT_TRUE(mem_allocate(&mgr, 3, "P3", 200, ALLOC_NEXT_FIT, NULL) == MEM_OK, "P3");
+    ASSERT_TRUE(mem_deallocate(&mgr, 2, NULL, NULL) == MEM_OK, "free P2");
+    ASSERT_TRUE(mem_allocate(&mgr, 4, "P4", 100, ALLOC_NEXT_FIT, NULL) == MEM_OK, "P4");
+    const MemoryBlock *curr = mgr.head;
+    bool found = false;
+    while (curr != NULL) {
+        if (curr->is_allocated && curr->process_id == 4 && curr->start_addr == 600) {
+            found = true;
+        }
+        curr = curr->next;
+    }
+    ASSERT_TRUE(found, "Next Fit placed P4 at addr 600, not hole at 200");
+    ASSERT_TRUE(mem_verify_integrity(&mgr), "integrity valid");
+    mem_destroy(&mgr);
+    return true;
+}
 int main(void) {
     printf("==================================================\n");
     printf("        MemForge Automated Verification Suite     \n");
@@ -262,6 +285,7 @@ int main(void) {
     RUN_TEST(test_first_fit_allocation);
     RUN_TEST(test_best_fit_allocation);
     RUN_TEST(test_worst_fit_allocation);
+    RUN_TEST(test_next_fit_allocation);
     RUN_TEST(test_exact_size_allocation);
     RUN_TEST(test_insufficient_contiguous_memory);
     RUN_TEST(test_duplicate_process_rejection);
@@ -275,3 +299,4 @@ int main(void) {
 
     return (tests_passed == tests_run) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
+

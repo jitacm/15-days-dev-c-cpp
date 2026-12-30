@@ -6,6 +6,28 @@
 static MemoryBlock *find_candidate_block(MemoryManager *mgr,
                                          size_t request_size,
                                          AllocationStrategy strategy) {
+    if (strategy == ALLOC_NEXT_FIT) {
+        MemoryBlock *start = mgr->head;
+        if (mgr->next_fit_cursor != NULL) {
+            start = mgr->next_fit_cursor->is_allocated
+                        ? mgr->next_fit_cursor->next
+                        : mgr->next_fit_cursor;
+            if (start == NULL) {
+                start = mgr->head;
+            }
+        }
+
+        MemoryBlock *current = start;
+        do {
+            if (!current->is_allocated && current->size >= request_size) {
+                return current;
+            }
+            current = current->next != NULL ? current->next : mgr->head;
+        } while (current != start);
+
+        return NULL;
+    }
+
     MemoryBlock *selected = NULL;
     MemoryBlock *current = mgr->head;
 
@@ -14,12 +36,10 @@ static MemoryBlock *find_candidate_block(MemoryManager *mgr,
             if (strategy == ALLOC_FIRST_FIT) {
                 return current;
             } else if (strategy == ALLOC_BEST_FIT) {
-                /* Strict '<' preserves lowest start_addr on ties. */
                 if (selected == NULL || current->size < selected->size) {
                     selected = current;
                 }
             } else if (strategy == ALLOC_WORST_FIT) {
-                /* Strict '>' preserves lowest start_addr on ties. */
                 if (selected == NULL || current->size > selected->size) {
                     selected = current;
                 }
@@ -49,7 +69,8 @@ MemStatus mem_allocate(MemoryManager *mgr,
     if (request_size == 0) {
         return MEM_ERR_INVALID_SIZE;
     }
-    if (strategy != ALLOC_FIRST_FIT && strategy != ALLOC_BEST_FIT && strategy != ALLOC_WORST_FIT) {
+    if (strategy != ALLOC_FIRST_FIT && strategy != ALLOC_BEST_FIT && strategy != ALLOC_WORST_FIT && strategy != ALLOC_NEXT_FIT)
+    {
         return MEM_ERR_INVALID_ARG;
     }
     if (mem_process_exists(mgr, process_id)) {
@@ -84,6 +105,7 @@ MemStatus mem_allocate(MemoryManager *mgr,
     }
 
     target->is_allocated = true;
+        mgr->next_fit_cursor = target;
     target->process_id = process_id;
     snprintf(target->process_name, sizeof(target->process_name), "%s", process_name);
 
@@ -135,7 +157,10 @@ const char *alloc_strategy_name(AllocationStrategy strategy) {
         case ALLOC_BEST_FIT:
             return "Best Fit";
         case ALLOC_WORST_FIT:
-            return "Worst Fit";
+         return "Worst Fit";
+                case ALLOC_NEXT_FIT:
+            return "Next Fit";
+            
         default:
             return "Unknown";
     }
