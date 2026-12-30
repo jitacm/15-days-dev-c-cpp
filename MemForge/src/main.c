@@ -6,7 +6,7 @@
 
 #include <stdio.h>
 #include <string.h>
-
+#include <stdlib.h>
 typedef struct {
     size_t succeeded;
     size_t failed;
@@ -136,6 +136,51 @@ static void handle_statistics(const MemoryManager *mgr) {
         return;
     }
     vis_print_statistics(&stats);
+}
+static void handle_export_report(const MemoryManager *mgr) {
+    MemoryStats stats;
+    MemStatus status = mem_compute_stats(mgr, &stats);
+    if (status != MEM_OK) {
+        printf("\n  [Error] %s\n", mem_status_message(status));
+        return;
+    }
+
+    FILE *fp = fopen("output/memory_report.txt", "w");
+    if (fp == NULL) {
+        system("mkdir output 2>nul");
+        fp = fopen("output/memory_report.txt", "w");
+    }
+    if (fp == NULL) {
+        printf("\n  [Error] Could not create output/memory_report.txt\n");
+        return;
+    }
+
+    fprintf(fp, "MemForge Memory Report\n");
+    fprintf(fp, "======================\n");
+    fprintf(fp, "Total Memory: %lu KB\n", (unsigned long)stats.total_memory);
+    fprintf(fp, "Allocated Memory: %lu KB\n", (unsigned long)stats.allocated_memory);
+    fprintf(fp, "Free Memory: %lu KB\n", (unsigned long)stats.free_memory);
+    fprintf(fp, "Utilization: %.2f%%\n", stats.utilization_percent);
+    fprintf(fp, "External Fragmentation: %.2f%%\n\n", stats.external_fragmentation_percent);
+    fprintf(fp, "Block Table:\n");
+    fprintf(fp, "%-6s %-8s %-8s %-10s %-6s %-14s %s\n",
+            "BlkID", "Start", "End", "Size(KB)", "PID", "Process", "Status");
+
+    const MemoryBlock *current = mgr->head;
+    while (current != NULL) {
+        fprintf(fp, "%-6u %-8lu %-8lu %-10lu %-6d %-14s %s\n",
+                current->block_id,
+                (unsigned long)current->start_addr,
+                (unsigned long)(current->start_addr + current->size - 1U),
+                (unsigned long)current->size,
+                current->is_allocated ? current->process_id : -1,
+                current->is_allocated ? current->process_name : "--",
+                current->is_allocated ? "USED" : "FREE");
+        current = current->next;
+    }
+
+    fclose(fp);
+    printf("\n  [OK] Report exported to output/memory_report.txt\n");
 }
 
 static bool execute_simulation_script(MemoryManager *sim_mgr,
@@ -389,12 +434,12 @@ int main(void) {
     while (running) {
         vis_print_menu(&mgr);
         int choice = 0;
-        if (!util_prompt_int("Select an option (1-9): ", &choice)) {
+        if (!util_prompt_int("Select an option ((1-10)): ", &choice)) {
             if (feof(stdin)) {
                 printf("\nEnd of input detected. Exiting MemForge safely.\n");
                 break;
             }
-            printf("\n  [Error] Please enter a valid integer menu option (1-9).\n");
+            printf("\n  [Error] Please enter a valid integer menu option ((1-10)).\n");
             continue;
         }
 
@@ -423,13 +468,16 @@ int main(void) {
             case 8:
                 handle_reset(&mgr);
                 break;
-            case 9:
+                        case 9:
+                handle_export_report(&mgr);
+                break;
+            case 10:
                 if (util_prompt_confirm("Are you sure you want to exit MemForge?")) {
                     running = false;
                 }
                 break;
             default:
-                printf("\n  [Error] Option %d is out of range. Choose 1 through 9.\n", choice);
+                printf("\n  [Error] Option %d is out of range. Choose 1 through 10.\n", choice);
                 break;
         }
 
