@@ -139,17 +139,20 @@ flowchart TB
     Main --> Vis["Visualization & Tables (src/visualization.c)"]
     Main --> Alloc["Allocation Engine (src/allocation.c)"]
     Main --> Stats["Statistics Calculator (src/statistics.c)"]
+    Main --> Compact["Compaction (src/compaction.c)"]
     Main --> Scripts["Sample Scripts (data/*.txt)"]
     Alloc --> Mem["Memory Pool Manager (src/memory.c)"]
     Stats --> Mem
+    Compact --> Mem
+    Compact --> Stats
     Vis --> Mem
     Vis --> Stats
 ```
 
-- **Application Layer (`main.c`):** Coordinates the 9-option menu loop, script interpreter, and multi-strategy comparison runner.
+- **Application Layer (`main.c`):** Coordinates the 10-option menu loop, script interpreter, and multi-strategy comparison runner.
 - **User Interaction (`utils.c`, `visualization.c`):** Reads and validates user input safely and renders aligned tables and proportional maps.
-- **Algorithm & Model Layer (`allocation.c`, `memory.c`, `statistics.c`):** Owns the linked list, executes First/Best/Worst Fit, coalesces free partitions, and computes utilization/fragmentation metrics.
-- **Storage Layer (`data/*.txt`):** Stores deterministic command scripts (`MEMORY`, `ALLOC`, `FREE`).
+- **Algorithm & Model Layer (`allocation.c`, `memory.c`, `statistics.c`, `compaction.c`):** Owns the linked list, executes First/Best/Worst Fit, coalesces free partitions, compacts the pool, and computes utilization/fragmentation metrics.
+- **Storage Layer (`data/*.txt`):** Stores deterministic command scripts (`MEMORY`, `ALLOC`, `FREE`, `COMPACT`).
 
 ---
 
@@ -159,7 +162,7 @@ flowchart TB
 flowchart TD
     Start(["Launch MemForge"]) --> InitMgr["Construct MemoryManager"]
     InitMgr --> Menu["Display Menu & Pool Summary"]
-    Menu --> Choice{"User Choice (1-9)"}
+    Menu --> Choice{"User Choice (1-10)"}
     Choice -->|1| InitMem["Initialize Simulated Memory"]
     Choice -->|2| AllocMem["Validate PID/Size & Run Fit Strategy"]
     Choice -->|3| FreeMem["Free PID & Coalesce Adjacent Free Blocks"]
@@ -169,6 +172,7 @@ flowchart TD
     Choice -->|7| RunSim["Run Script or Side-by-Side Comparison"]
     Choice -->|8| ResetMem["Reset Pool to Single Free Block"]
     Choice -->|9| Confirm{"Confirm Exit?"}
+    Choice -->|10| CompactMem["Slide Blocks Down & Report the Cost"]
     InitMem --> Menu
     AllocMem --> Menu
     FreeMem --> Menu
@@ -177,6 +181,7 @@ flowchart TD
     ShowStats --> Menu
     RunSim --> Menu
     ResetMem --> Menu
+    CompactMem --> Menu
     Confirm -->|No| Menu
     Confirm -->|Yes| Cleanup["mem_destroy() & Exit"]
 ```
@@ -237,9 +242,19 @@ classDiagram
         +double external_fragmentation_percent
     }
 
+    class CompactionResult {
+        +size_t moved_block_count
+        +size_t moved_memory
+        +size_t free_blocks_before
+        +size_t free_blocks_after
+        +size_t largest_free_before
+        +size_t largest_free_after
+    }
+
     MemoryManager "1" o-- "1..*" MemoryBlock : manages linked list
     MemoryBlock "0..1" --> "0..1" MemoryBlock : next
     MemoryManager ..> MemoryStats : summarized by
+    MemoryManager ..> CompactionResult : compaction reports
 ```
 
 ---
@@ -254,10 +269,12 @@ MemForge/
 │       └── concept.png
 ├── data/
 │   ├── basic.txt
+│   ├── compaction.txt
 │   ├── comparison.txt
 │   └── fragmentation.txt
 ├── include/
 │   ├── allocation.h
+│   ├── compaction.h
 │   ├── memory.h
 │   ├── statistics.h
 │   ├── utils.h
@@ -266,6 +283,7 @@ MemForge/
 │   └── .gitkeep
 ├── src/
 │   ├── allocation.c
+│   ├── compaction.c
 │   ├── main.c
 │   ├── memory.c
 │   ├── statistics.c
@@ -292,12 +310,14 @@ MemForge/
 | [`src/allocation.c`](src/allocation.c) | First/Best/Worst Fit selection, block splitting, free logic | `find_candidate_block`, `mem_allocate`, `mem_deallocate` |
 | [`include/statistics.h`](include/statistics.h) | Telemetry aggregate struct and prototype | `MemoryStats`, `mem_compute_stats` |
 | [`src/statistics.c`](src/statistics.c) | Utilization and external fragmentation calculation | `mem_compute_stats` |
+| [`include/compaction.h`](include/compaction.h) | Compaction result struct and prototypes | `CompactionResult`, `mem_compact` |
+| [`src/compaction.c`](src/compaction.c) | Moves blocks together and checks whether compaction would help | `mem_compact`, `mem_compaction_would_fit` |
 | [`include/visualization.h`](include/visualization.h) | Terminal UI rendering prototypes | `vis_print_blocks_table`, `vis_print_memory_map` |
 | [`src/visualization.c`](src/visualization.c) | Banner, menu, tables, proportional bar, comparison rows | `vis_print_banner`, `vis_print_statistics` |
 | [`include/utils.h`](include/utils.h) | Safe input and parsing helpers | `util_read_line`, `util_parse_int`, `util_parse_size` |
 | [`src/utils.c`](src/utils.c) | Bounded `fgets` input, trimming, `strtol`/`strtoul` validation | `util_parse_int`, `util_parse_size`, `util_prompt_confirm` |
 | [`src/main.c`](src/main.c) | Interactive menu loop and simulation script runner | `main`, `execute_simulation_script` |
-| [`tests/test_main.c`](tests/test_main.c) | 10-case standalone automated test suite | `main` (test runner) |
+| [`tests/test_main.c`](tests/test_main.c) | 15-case standalone automated test suite | `main` (test runner) |
 
 ---
 
@@ -308,6 +328,8 @@ MemForge/
 - Three deterministic placement algorithms: **First Fit**, **Best Fit**, and **Worst Fit**.
 - Exact-size allocation without spurious zero-byte remainder nodes.
 - Process deallocation by PID with double-free protection and immediate multi-neighbor free-block coalescing.
+- Memory compaction that turns scattered holes into one free block and reports the blocks and KB moved.
+- A hint when a request fails only because free memory is split up.
 - Formatted block partition table and 60-column proportional ASCII layout map.
 - Detailed statistics including external fragmentation percentage.
 - Scripted simulation loader with single-strategy trace and three-way isolated comparison mode.
@@ -340,6 +362,25 @@ return NULL
 - **Purpose:** Prevent artificial fragmentation between adjacent free blocks after deallocation.
 - **Working Principle:** Walk from `head`. Whenever `curr` and `curr->next` are both free, add `curr->next->size` into `curr->size`, relink `curr->next = victim->next`, and `free(victim)`. Do not advance `curr` until its new neighbor is either allocated or `NULL`, automatically handling 3-way merges (left + middle + right).
 
+### 5. Memory Compaction (`mem_compact`)
+- **Purpose:** Remove external fragmentation when free memory is split between processes, where coalescing cannot help.
+- **Working Principle:** Walk the list once. Give each allocated block the next low address, free every hole except the first, and place that hole at the end with all the free memory. Order, PIDs, names, sizes and block IDs do not change.
+- **Cost:** A real system has to copy every block that moves, so the result reports the blocks and KB moved. Blocks already in place cost nothing.
+- **Source:** [`src/compaction.c`](src/compaction.c)
+
+```text
+next_addr = 0
+for block in list:
+    if block is allocated:
+        block.start_addr = next_addr
+        next_addr += block.size
+    else:
+        remove block from the list
+append one free block at next_addr holding all free memory
+```
+
+With `data/compaction.txt`, `684 KB` is free but the largest hole is `264 KB`, so a `350 KB` request fails. Compaction moves 2 blocks (`340 KB`), and the same request then succeeds.
+
 ### Numerical Walkthrough (`data/comparison.txt`)
 
 Initial holes after setup: `200 KB` (addr `100`), `150 KB` (addr `350`), `350 KB` (addr `550`). Incoming requests: `140 KB`, `190 KB`, `340 KB`.
@@ -370,6 +411,7 @@ Let $n$ denote the number of partitions (allocated + free blocks) currently in t
 | **Best Fit Allocation** | $O(n)$ | $O(1)$ | Always inspects entire list |
 | **Worst Fit Allocation** | $O(n)$ | $O(1)$ | Always inspects entire list |
 | **Deallocation + Coalescing** | $O(n)$ | $O(1)$ | Finds PID and merges adjacent free nodes in one pass |
+| **Compaction** | $O(n)$ | $O(1)$ | Relinks existing nodes, so it cannot run out of host memory |
 | **Statistics Computation** | $O(n)$ | $O(1)$ | Single linear traversal |
 
 **Trade-off:** First Fit is fastest in practice because it terminates early, whereas Best Fit maximizes immediate packing density at the expense of creating tiny leftover fragments (`10 KB` slivers) unless coalesced later.
@@ -412,21 +454,21 @@ cd MemForge
 ### Windows PowerShell
 
 ```powershell
-gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude src/main.c src/memory.c src/allocation.c src/statistics.c src/visualization.c src/utils.c -o memforge.exe
+gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude src/main.c src/memory.c src/allocation.c src/statistics.c src/compaction.c src/visualization.c src/utils.c -o memforge.exe
 .\memforge.exe
 ```
 
 ### Windows Command Prompt (CMD)
 
 ```cmd
-gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude src/main.c src/memory.c src/allocation.c src/statistics.c src/visualization.c src/utils.c -o memforge.exe
+gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude src/main.c src/memory.c src/allocation.c src/statistics.c src/compaction.c src/visualization.c src/utils.c -o memforge.exe
 memforge.exe
 ```
 
 ### Linux and macOS
 
 ```bash
-gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude src/main.c src/memory.c src/allocation.c src/statistics.c src/visualization.c src/utils.c -o memforge
+gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude src/main.c src/memory.c src/allocation.c src/statistics.c src/compaction.c src/visualization.c src/utils.c -o memforge
 ./memforge
 ```
 
@@ -464,9 +506,10 @@ make clean
 | `4` | Display Memory Blocks | Prints the structured table of start/end addresses, sizes, PIDs, and status. |
 | `5` | Visualize Memory Layout | Renders a 60-character proportional bar `[###...]` and segment breakdown. |
 | `6` | View Memory Statistics | Displays utilization, free/used totals, block counts, and external fragmentation. |
-| `7` | Run Sample Simulation | Runs `basic.txt`, `fragmentation.txt`, `comparison.txt`, or a custom script in single or comparison mode. |
+| `7` | Run Sample Simulation | Runs `basic.txt`, `fragmentation.txt`, `comparison.txt`, a custom script, or `compaction.txt` in single or comparison mode. |
 | `8` | Reset Simulation | Restores the active pool to a single free block of the current total size. |
 | `9` | Exit | Prompts for confirmation, releases all linked-list nodes, and exits cleanly. |
+| `10` | Compact Memory | Moves allocated blocks together and leaves one free block, then prints the cost and the new layout. |
 
 ---
 
@@ -529,9 +572,11 @@ All sample files use a plain-text line-oriented directive syntax (`#` begins com
 | :--- | :--- | :--- |
 | [`data/basic.txt`](data/basic.txt) | `MEMORY`, `ALLOC`, `FREE` | Shows basic allocation, adjacent deallocation (`102` + `103`), coalescing, and reuse (`320 KB`). |
 | [`data/fragmentation.txt`](data/fragmentation.txt) | `MEMORY`, `ALLOC`, `FREE` | Demonstrates a `350 KB` allocation failing despite `684 KB` total free memory because the largest hole is `264 KB`. |
+| [`data/compaction.txt`](data/compaction.txt) | `MEMORY`, `ALLOC`, `FREE`, `COMPACT` | Repeats the `350 KB` failure, compacts the pool, and shows the same request succeed. |
 | [`data/comparison.txt`](data/comparison.txt) | `MEMORY`, `ALLOC`, `FREE` | Contrasts First Fit, Best Fit, and Worst Fit across `200`, `150`, and `350 KB` holes. |
 
 Directive syntax:
+- `COMPACT` (no arguments)
 - `MEMORY <total_kb>` (positive integer)
 - `ALLOC <pid> <name_no_spaces> <size_kb>`
 - `FREE <pid>`
@@ -550,7 +595,7 @@ Directive syntax:
 
 ## Error Handling
 
-- **Unitialized Pool:** Operations 2–6 and 8 safely reject requests with a clear message before dereferencing `head`.
+- **Unitialized Pool:** Operations 2–6, 8 and 10 safely reject requests with a clear message before dereferencing `head`.
 - **Invalid Numeric Input:** `util_parse_int()` and `util_parse_size()` reject letters, trailing characters, negative values for sizes, and out-of-range integers (`ERANGE`).
 - **Duplicate PID & Double Free:** `mem_process_exists()` blocks duplicate active PIDs; `mem_deallocate()` returns `MEM_ERR_PROCESS_NOT_FOUND` on already freed or nonexistent PIDs.
 - **Missing Script Files:** Displays a clear error without modifying the active pool.
@@ -563,7 +608,7 @@ Directive syntax:
 Compile and run the automated test suite:
 
 ```bash
-gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude tests/test_main.c src/memory.c src/allocation.c src/statistics.c -o memforge_tests
+gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude tests/test_main.c src/memory.c src/allocation.c src/statistics.c src/compaction.c -o memforge_tests
 ./memforge_tests
 ```
 
@@ -581,6 +626,11 @@ gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude tests/test_main.c src/memory.c s
 | MF-08 | Deallocation & double-free | Free PID `7` twice | First `MEM_OK`, second `MEM_ERR_PROCESS_NOT_FOUND` | `test_successful_deallocation_and_double_free_prevention` |
 | MF-09 | Adjacent block merging | Free P1, P3, then P2 | 2 merges -> single `900 KB` block | `test_adjacent_block_merging` |
 | MF-10 | Statistics validation | `400` used / `600` free, then `1000` used | `Frag=33.33%`, then `0.00%` | `test_memory_statistics_validation` |
+| MF-13 | Compaction | Holes of `100`, `150`, `300`; request `500` before and after | Fails, then succeeds; 2 blocks and `450 KB` moved | `test_compaction_gathers_free_memory` |
+| MF-14 | Compaction with nothing to move | Empty, already compact and full pools | `MEM_OK`, 0 blocks moved, layout unchanged | `test_compaction_without_moves` |
+| MF-15 | Compaction errors | `NULL` manager; uninitialised pool | `MEM_ERR_INVALID_ARG`; `MEM_ERR_NOT_INITIALIZED` | `test_compaction_error_states` |
+| MF-16 | Compaction hint limits | `550` free, largest hole `300`; sizes `0`, `300`, `301`, `550`, `551` | Hint only for `301` and `550` | `test_compaction_hint_boundaries` |
+| MF-17 | Random sequences | 20,000 allocate, free and compact steps | Integrity holds and memory is conserved at every step | `test_compaction_random_sequences` |
 
 ---
 

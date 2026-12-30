@@ -1,4 +1,5 @@
 #include "allocation.h"
+#include "compaction.h"
 #include "memory.h"
 #include "statistics.h"
 #include "utils.h"
@@ -100,6 +101,9 @@ static void handle_allocate(MemoryManager *mgr) {
                alloc_strategy_name(strategy));
     } else {
         printf("  [Error] %s\n", mem_status_message(status));
+        if (status == MEM_ERR_NO_SUITABLE_BLOCK && mem_compaction_would_fit(mgr, req_size)) {
+            printf("  [Hint] Enough memory is free, but it is split up. Compact it with option 10.\n");
+        }
     }
 }
 
@@ -126,6 +130,18 @@ static void handle_deallocate(MemoryManager *mgr) {
     } else {
         printf("  [Error] %s\n", mem_status_message(status));
     }
+}
+
+static void handle_compact(MemoryManager *mgr) {
+    CompactionResult result;
+    MemStatus status = mem_compact(mgr, &result);
+    if (status != MEM_OK) {
+        printf("\n  [Error] %s\n", mem_status_message(status));
+        return;
+    }
+
+    vis_print_compaction_result(&result);
+    vis_print_memory_map(mgr);
 }
 
 static void handle_statistics(const MemoryManager *mgr) {
@@ -260,6 +276,25 @@ static bool execute_simulation_script(MemoryManager *sim_mgr,
             } else {
                 counts->failed++;
             }
+        } else if (strcmp(cmd, "COMPACT") == 0) {
+            CompactionResult result;
+            MemStatus st = mem_compact(sim_mgr, &result);
+            if (verbose) {
+                if (st == MEM_OK) {
+                    printf("  [Line %d] COMPACT -> Moved %lu block(s), %lu KB; largest free %lu KB\n",
+                           line_no,
+                           (unsigned long)result.moved_block_count,
+                           (unsigned long)result.moved_memory,
+                           (unsigned long)result.largest_free_after);
+                } else {
+                    printf("  [Line %d] COMPACT -> FAILED (%s)\n", line_no, mem_status_message(st));
+                }
+            }
+            if (st == MEM_OK) {
+                counts->succeeded++;
+            } else {
+                counts->failed++;
+            }
         } else {
             if (verbose) {
                 printf("  [Line %d] Unknown command '%s' skipped.\n", line_no, cmd);
@@ -277,10 +312,11 @@ static void handle_sample_simulation(MemoryManager *mgr) {
     printf("    2. data/fragmentation.txt (External fragmentation demonstration)\n");
     printf("    3. data/comparison.txt    (First Fit vs Best Fit vs Worst Fit)\n");
     printf("    4. Custom simulation file path\n");
+    printf("    5. data/compaction.txt    (Recovering from fragmentation)\n");
 
     int file_choice = 0;
-    if (!util_prompt_int("  Select scenario (1-4): ", &file_choice) ||
-        file_choice < 1 || file_choice > 4) {
+    if (!util_prompt_int("  Select scenario (1-5): ", &file_choice) ||
+        file_choice < 1 || file_choice > 5) {
         printf("  [Error] Invalid scenario selection.\n");
         return;
     }
@@ -292,6 +328,8 @@ static void handle_sample_simulation(MemoryManager *mgr) {
         snprintf(path, sizeof(path), "data/fragmentation.txt");
     } else if (file_choice == 3) {
         snprintf(path, sizeof(path), "data/comparison.txt");
+    } else if (file_choice == 5) {
+        snprintf(path, sizeof(path), "data/compaction.txt");
     } else {
         if (!util_prompt_string("  Enter simulation file path: ", path, sizeof(path))) {
             printf("  [Error] File path cannot be empty.\n");
@@ -389,12 +427,12 @@ int main(void) {
     while (running) {
         vis_print_menu(&mgr);
         int choice = 0;
-        if (!util_prompt_int("Select an option (1-9): ", &choice)) {
+        if (!util_prompt_int("Select an option (1-10): ", &choice)) {
             if (feof(stdin)) {
                 printf("\nEnd of input detected. Exiting MemForge safely.\n");
                 break;
             }
-            printf("\n  [Error] Please enter a valid integer menu option (1-9).\n");
+            printf("\n  [Error] Please enter a valid integer menu option (1-10).\n");
             continue;
         }
 
@@ -428,8 +466,11 @@ int main(void) {
                     running = false;
                 }
                 break;
+            case 10:
+                handle_compact(&mgr);
+                break;
             default:
-                printf("\n  [Error] Option %d is out of range. Choose 1 through 9.\n", choice);
+                printf("\n  [Error] Option %d is out of range. Choose 1 through 10.\n", choice);
                 break;
         }
 

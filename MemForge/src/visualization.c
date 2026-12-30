@@ -38,6 +38,7 @@ void vis_print_menu(const MemoryManager *mgr) {
     printf("|  7. Run Sample Simulation                                            |\n");
     printf("|  8. Reset Simulation                                                 |\n");
     printf("|  9. Exit                                                             |\n");
+    printf("| 10. Compact Memory                                                   |\n");
     printf("+----------------------------------------------------------------------+\n");
 }
 
@@ -174,6 +175,27 @@ void vis_print_statistics(const MemoryStats *stats) {
     printf("+--------------------------------------+-------------------------------+\n");
     printf("  Note: External Fragmentation = (1 - LargestFree / TotalFree) * 100.\n");
     printf("        0%% means all free memory is in one contiguous block (or full).\n");
+}
+
+void vis_print_compaction_result(const CompactionResult *result) {
+    if (result == NULL) {
+        return;
+    }
+
+    if (result->moved_block_count == 0) {
+        printf("  [OK] Nothing to move. The pool is already compact.\n");
+        return;
+    }
+
+    printf("  [OK] Moved %lu block(s), %lu KB copied.\n",
+           (unsigned long)result->moved_block_count,
+           (unsigned long)result->moved_memory);
+    printf("       Free blocks:        %lu -> %lu\n",
+           (unsigned long)result->free_blocks_before,
+           (unsigned long)result->free_blocks_after);
+    printf("       Largest free block: %lu KB -> %lu KB\n",
+           (unsigned long)result->largest_free_before,
+           (unsigned long)result->largest_free_after);
 }
 
 void vis_print_comparison_header(void) {

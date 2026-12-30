@@ -1,0 +1,18 @@
+# MemForge Sample Simulation: Compaction
+# Repeats the holes from fragmentation.txt, then compacts the pool so the
+# 350 KB request that failed there can succeed.
+
+MEMORY 1024
+ALLOC 201 AuthSvc 200
+ALLOC 202 CacheNode 180
+ALLOC 203 LogWriter 220
+ALLOC 204 Indexer 160
+ALLOC 205 Telemetry 264
+FREE 201
+FREE 203
+FREE 205
+# Total free = 684 KB, largest contiguous = 264 KB: this request fails
+ALLOC 206 VideoBuffer 350
+COMPACT
+# All 684 KB is now one block: the same request succeeds
+ALLOC 206 VideoBuffer 350

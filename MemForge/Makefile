@@ -3,8 +3,8 @@ CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -Iinclude
 TARGET = memforge
 TEST_TARGET = memforge_tests
 
-APP_SRCS = src/main.c src/memory.c src/allocation.c src/statistics.c src/visualization.c src/utils.c
-TEST_SRCS = tests/test_main.c src/memory.c src/allocation.c src/statistics.c
+APP_SRCS = src/main.c src/memory.c src/allocation.c src/statistics.c src/compaction.c src/visualization.c src/utils.c
+TEST_SRCS = tests/test_main.c src/memory.c src/allocation.c src/statistics.c src/compaction.c
 
 ifeq ($(OS),Windows_NT)
 	EXE = .exe
