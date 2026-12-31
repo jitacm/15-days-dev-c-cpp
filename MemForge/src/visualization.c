@@ -1,5 +1,5 @@
-#include "visualization.h"
 
+#include "visualization.h"
 #include <stdio.h>
 
 #define MAP_WIDTH 60
@@ -169,16 +169,18 @@ void vis_print_statistics(const MemoryStats *stats) {
     printf("| %-36s | %28lu  |\n", "Allocated Block Count", (unsigned long)stats->allocated_block_count);
     printf("| %-36s | %28lu  |\n", "Free Block Count", (unsigned long)stats->free_block_count);
     printf("| %-36s | %28lu  |\n", "Total Partition Count", (unsigned long)stats->total_block_count);
+    printf("| %-36s | %25.2f KB  |\n", "Average Free Block Size", stats->average_free_block_size);
     printf("| %-36s | %26.2f %%  |\n", "Memory Utilization", stats->utilization_percent);
     printf("| %-36s | %26.2f %%  |\n", "External Fragmentation", stats->external_fragmentation_percent);
     printf("+--------------------------------------+-------------------------------+\n");
-    printf("  Note: External Fragmentation = (1 - LargestFree / TotalFree) * 100.\n");
-    printf("        0%% means all free memory is in one contiguous block (or full).\n");
+    printf("  Note: Average Free Block Size = Total Free Memory / Free Block Count.\n");
+    printf("        External Fragmentation = (1 - LargestFree / TotalFree) * 100.\n");
+    printf("        0%% fragmentation means all free memory is in one contiguous block (or full).\n");
 }
 
 void vis_print_comparison_header(void) {
     printf("\n+-------------+------+------+----------+----------+----------+----------+---------+\n");
-    printf("| Strategy    | Pass | Fail | Used(KB) | Free(KB) | MaxFree  | Util(%)  | Frag(%) |\n");
+    printf("| Strategy    | Pass | Fail | Used(KB) | Free(KB) | MaxFree  | Util(%%)  | Frag(%%) |\n");
     printf("+-------------+------+------+----------+----------+----------+----------+---------+\n");
 }
 

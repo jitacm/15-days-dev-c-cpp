@@ -12,6 +12,7 @@ typedef struct {
     size_t free_block_count;
     size_t allocated_block_count;
     size_t total_block_count;
+    double average_free_block_size;
     double utilization_percent;
     double external_fragmentation_percent;
 } MemoryStats;

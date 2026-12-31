@@ -113,9 +113,11 @@ bool util_parse_size(const char *str, size_t *out_val) {
         }
         endptr++;
     }
-    if (val > SIZE_MAX) {
+    #if SIZE_MAX < ULONG_MAX
+    if (val > (unsigned long)SIZE_MAX) {
         return false;
     }
+#endif
     *out_val = (size_t)val;
     return true;
 }
