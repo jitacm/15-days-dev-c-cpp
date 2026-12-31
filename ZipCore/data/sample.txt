@@ -1,0 +1,3 @@
+ZipCore is a lossless Huffman file compression utility written in C++17.
+It analyzes byte frequencies, builds a deterministic binary prefix tree,
+packs variable-length bit codes into binary archives, and restores exact bytes.

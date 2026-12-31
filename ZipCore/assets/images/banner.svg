@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" width="1600" height="600">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#130926"/>
+      <stop offset="50%" stop-color="#1e1142"/>
+      <stop offset="100%" stop-color="#0b1736"/>
+    </linearGradient>
+    <radialGradient id="glowCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowPurple" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="docGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0.65"/>
+    </linearGradient>
+    <linearGradient id="cubeTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67e8f9"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+    <linearGradient id="cubeLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0891b2"/>
+      <stop offset="100%" stop-color="#164e63"/>
+    </linearGradient>
+    <linearGradient id="cubeRight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="funnelGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.15"/>
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.75"/>
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1600" height="600" fill="url(#bgGrad)"/>
+
+  <!-- Subtle isometric perspective grid -->
+  <g stroke="#6366f1" stroke-opacity="0.14" stroke-width="1">
+    <line x1="0" y1="100" x2="1600" y2="100"/>
+    <line x1="0" y1="200" x2="1600" y2="200"/>
+    <line x1="0" y1="300" x2="1600" y2="300"/>
+    <line x1="0" y1="400" x2="1600" y2="400"/>
+    <line x1="0" y1="500" x2="1600" y2="500"/>
+    <line x1="200" y1="0" x2="200" y2="600"/>
+    <line x1="400" y1="0" x2="400" y2="600"/>
+    <line x1="600" y1="0" x2="600" y2="600"/>
+    <line x1="800" y1="0" x2="800" y2="600"/>
+    <line x1="1000" y1="0" x2="1000" y2="600"/>
+    <line x1="1200" y1="0" x2="1200" y2="600"/>
+    <line x1="1400" y1="0" x2="1400" y2="600"/>
+  </g>
+
+  <!-- Ambient glows -->
+  <circle cx="330" cy="300" r="270" fill="url(#glowPurple)"/>
+  <circle cx="1180" cy="300" r="300" fill="url(#glowCyan)"/>
+
+  <!-- Left: Source files stack (isometric layers) -->
+  <g transform="translate(150, 145)">
+    <!-- Back file card -->
+    <polygon points="40,40 230,0 270,220 80,260" fill="#312e81" stroke="#818cf8" stroke-width="2" opacity="0.75"/>
+    <!-- Middle file card -->
+    <polygon points="75,65 265,25 305,245 115,285" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2" opacity="0.88"/>
+    <!-- Front file card -->
+    <polygon points="110,90 300,50 340,270 150,310" fill="url(#docGrad)" stroke="#67e8f9" stroke-width="2.5"/>
+    <!-- Data lines on front card -->
+    <g stroke="#e0f2fe" stroke-width="5" stroke-linecap="round" opacity="0.85">
+      <line x1="145" y1="125" x2="275" y2="98"/>
+      <line x1="152" y1="160" x2="262" y2="137"/>
+      <line x1="159" y1="195" x2="288" y2="168"/>
+      <line x1="166" y1="230" x2="245" y2="213"/>
+      <line x1="173" y1="265" x2="285" y2="241"/>
+    </g>
+  </g>
+
+  <!-- Compression funnel & flowing binary bit streams -->
+  <polygon points="480,175 1030,275 1030,325 480,425" fill="url(#funnelGrad)"/>
+  <g stroke="#22d3ee" stroke-width="2.5" fill="none" opacity="0.85" filter="url(#softGlow)">
+    <path d="M 470,200 C 660,210 820,275 1020,292"/>
+    <path d="M 470,260 C 670,265 820,285 1020,298"/>
+    <path d="M 470,340 C 670,335 820,315 1020,302"/>
+    <path d="M 470,400 C 660,390 820,325 1020,308"/>
+  </g>
+
+  <!-- Binary pulse packets -->
+  <g fill="#67e8f9" filter="url(#softGlow)">
+    <circle cx="585" cy="222" r="5"/>
+    <circle cx="715" cy="248" r="4"/>
+    <circle cx="860" cy="278" r="6"/>
+    <circle cx="620" cy="268" r="4.5"/>
+    <circle cx="780" cy="285" r="5.5"/>
+    <circle cx="640" cy="332" r="4.5"/>
+    <circle cx="820" cy="316" r="5"/>
+    <circle cx="590" cy="378" r="5"/>
+    <circle cx="745" cy="350" r="4"/>
+  </g>
+
+  <!-- Central Huffman Tree Overlay -->
+  <g transform="translate(650, 95)" filter="url(#softGlow)">
+    <!-- Edges -->
+    <g stroke="#38bdf8" stroke-width="3" opacity="0.9">
+      <line x1="150" y1="35" x2="75" y2="115"/>
+      <line x1="150" y1="35" x2="225" y2="115"/>
+      <line x1="75" y1="115" x2="35" y2="195"/>
+      <line x1="75" y1="115" x2="115" y2="195"/>
+      <line x1="225" y1="115" x2="185" y2="195"/>
+      <line x1="225" y1="115" x2="265" y2="195"/>
+      <line x1="185" y1="195" x2="160" y2="265"/>
+      <line x1="185" y1="195" x2="210" y2="265"/>
+    </g>
+    <!-- Nodes -->
+    <circle cx="150" cy="35" r="16" fill="#0f172a" stroke="#22d3ee" stroke-width="3.5"/>
+    <circle cx="75" cy="115" r="13" fill="#1e1b4b" stroke="#67e8f9" stroke-width="3"/>
+    <circle cx="225" cy="115" r="13" fill="#1e1b4b" stroke="#a855f7" stroke-width="3"/>
+    <circle cx="35" cy="195" r="11" fill="#06b6d4"/>
+    <circle cx="115" cy="195" r="11" fill="#38bdf8"/>
+    <circle cx="185" cy="195" r="12" fill="#1e1b4b" stroke="#22d3ee" stroke-width="3"/>
+    <circle cx="265" cy="195" r="11" fill="#a855f7"/>
+    <circle cx="160" cy="265" r="10" fill="#67e8f9"/>
+    <circle cx="210" cy="265" r="10" fill="#38bdf8"/>
+  </g>
+
+  <!-- Right: Compact Isometric .zcore Archive Cube -->
+  <g transform="translate(1150, 175)" filter="url(#softGlow)">
+    <!-- Shadow -->
+    <ellipse cx="110" cy="270" rx="125" ry="26" fill="#020617" opacity="0.65"/>
+    <!-- Top face -->
+    <polygon points="110,15 215,75 110,135 5,75" fill="url(#cubeTop)" stroke="#cffafe" stroke-width="2"/>
+    <!-- Left face -->
+    <polygon points="5,75 110,135 110,255 5,195" fill="url(#cubeLeft)" stroke="#22d3ee" stroke-width="2"/>
+    <!-- Right face -->
+    <polygon points="215,75 110,135 110,255 215,195" fill="url(#cubeRight)" stroke="#67e8f9" stroke-width="2"/>
+    <!-- Inner lock / seal geometry -->
+    <polygon points="110,45 162,75 110,105 58,75" fill="none" stroke="#083344" stroke-width="3"/>
+    <line x1="30" y1="125" x2="88" y2="158" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/>
+    <line x1="30" y1="150" x2="88" y2="183" stroke="#67e8f9" stroke-width="4" stroke-linecap="round"/>
+    <line x1="132" y1="158" x2="190" y2="125" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/>
+    <line x1="132" y1="183" x2="190" y2="150" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

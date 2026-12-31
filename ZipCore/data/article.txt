@@ -1,0 +1,17 @@
+Data Compression and Prefix Coding Principles
+
+Lossless data compression encodes information using fewer bits than the original
+representation without discarding any information. Every byte of the original
+stream can be reconstructed exactly during decompression.
+
+In static Huffman coding, the encoder first counts how often each byte value
+between 0 and 255 appears in the source file. Frequently occurring symbols
+receive short binary codes, while rare symbols receive longer codes. Because
+no code is a prefix of any other code, the decoder can unambiguously parse the
+packed bitstream one bit at a time from the root of the Huffman tree to a leaf.
+
+Real-world archival utilities combine entropy coding such as Huffman trees with
+dictionary matching algorithms like LZ77 to exploit both symbol skew and
+repeating multi-byte phrases across large documents, logs, and datasets.
+Data Compression and Prefix Coding Principles: exact restoration matters for
+source code, configuration files, telemetry records, and structured archives.
