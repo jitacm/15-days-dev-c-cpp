@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -102,7 +103,8 @@ void printMenu() {
     std::cout << "|  4. Decompress File                                                  |\n";
     std::cout << "|  5. Verify Restored File (Byte-by-Byte)                              |\n";
     std::cout << "|  6. View Compression Statistics                                      |\n";
-    std::cout << "|  7. Exit                                                             |\n";
+    std::cout << "|  7. View .zcore Archive Info                                         |\n";
+    std::cout << "|  8. Exit                                                             |\n";                                             
     std::cout << "+----------------------------------------------------------------------+\n";
 }
 
@@ -406,9 +408,66 @@ void handleViewStats(const SessionMetrics& metrics) {
                   << d.durationMs << " |\n";
         std::cout << "+--------------------------------------+-------------------------------+\n";
     }
-}
 
-}  // namespace
+
+} 
+void handleArchiveInfo() {
+    std::string archivePath;
+    if (!promptNonEmptyString("  Enter .zcore archive path: ", archivePath)) {
+        std::cout << "  [Error] Archive path cannot be empty.\n";
+        return;
+    }
+
+    std::ifstream in(archivePath, std::ios::binary);
+    if (!in) {
+        std::cout << "  [Error] Cannot open archive file: " << archivePath << "\n";
+        return;
+    }
+
+    unsigned char header[16];
+    in.read(reinterpret_cast<char*>(header), 16);
+    if (in.gcount() != 16) {
+        std::cout << "  [Error] File is too small to be a .zcore archive.\n";
+        return;
+    }
+    if (header[0] != 'Z' || header[1] != 'C' || header[2] != 'O' || header[3] != 'R') {
+        std::cout << "  [Error] Not a valid .zcore archive (bad magic header).\n";
+        return;
+    }
+
+    int version = header[4];
+    int paddingBits = header[5];
+
+    uint64_t originalSize = 0;
+    for (int i = 0; i < 8; ++i) {
+        originalSize |= static_cast<uint64_t>(header[6 + i]) << (8 * i);
+    }
+    uint64_t uniqueSymbols = header[14] | (static_cast<uint64_t>(header[15]) << 8);
+    uint64_t headerSize = 16 + uniqueSymbols * 9;
+
+    in.seekg(0, std::ios::end);
+    uint64_t archiveSize = static_cast<uint64_t>(in.tellg());
+    if (archiveSize < headerSize) {
+        std::cout << "  [Error] Archive is truncated or corrupted.\n";
+        return;
+    }
+    uint64_t payloadSize = archiveSize - headerSize;
+
+    std::cout << "\n  Archive File      : " << archivePath << "\n";
+    std::cout << "  Format Version    : " << version << "\n";
+    std::cout << "  Original Size     : " << originalSize << " bytes\n";
+    std::cout << "  Unique Symbols    : " << uniqueSymbols << "\n";
+    std::cout << "  Header Size       : " << headerSize << " bytes\n";
+    std::cout << "  Payload Size      : " << payloadSize << " bytes\n";
+    std::cout << "  Total Archive Size: " << archiveSize << " bytes\n";
+    std::cout << "  Padding Bits      : " << paddingBits << "\n";
+    if (originalSize > 0) {
+        double saved = (1.0 - static_cast<double>(archiveSize) /
+                                   static_cast<double>(originalSize)) * 100.0;
+        std::cout << "  Space Saved       : " << std::fixed << std::setprecision(2)
+                  << saved << "%\n";
+    }
+}// namespace
 
 int main() {
     SessionMetrics metrics;
@@ -418,12 +477,12 @@ int main() {
     while (running) {
         printMenu();
         int choice = 0;
-        if (!promptInt("Select an option (1-7): ", choice)) {
+        if (!promptInt("Select an option (1-8): ", choice)) {
             if (std::cin.eof()) {
                 std::cout << "\nEnd of input detected. Exiting ZipCore.\n";
                 break;
             }
-            std::cout << "\n  [Error] Please enter a valid integer option (1-7).\n";
+            std::cout << "\n  [Error] Please enter a valid integer option (1-8).\n";
             continue;
         }
 
@@ -446,13 +505,16 @@ int main() {
             case 6:
                 handleViewStats(metrics);
                 break;
-            case 7:
+                       case 7:
+                handleArchiveInfo();
+                break;
+            case 8:
                 if (promptConfirm("Are you sure you want to exit ZipCore?")) {
                     running = false;
                 }
                 break;
             default:
-                std::cout << "\n  [Error] Option " << choice << " is out of range (1-7).\n";
+                std::cout << "\n  [Error] Option " << choice << " is out of range (1-8).\n";
                 break;
         }
 
