@@ -1,3 +1,4 @@
+
 #ifndef ZIPCORE_BIT_READER_HPP
 #define ZIPCORE_BIT_READER_HPP
 
@@ -16,8 +17,11 @@ public:
 
 private:
     std::istream& in_;
+    uint64_t payloadBytes_;
+    uint64_t bytesLoaded_;
     uint64_t totalValidBits_;
     uint64_t bitsRead_;
+    uint8_t paddingBits_;
     uint8_t buffer_;
     uint8_t bitPos_;
 };

@@ -13,3 +13,4 @@
 | ZC-09 | Truncated archive rejection | Valid archive truncated by 5 bytes | Throws exception and cleans up partial output file | `test_truncated_archive_rejection` |
 | ZC-10 | Multi-dataset round-trip | `sample.txt`, `repeated.txt`, `records.csv`, `single_symbol.txt`, `binary_sample.bin` | All 5 files restore byte-for-byte identical | `test_byte_for_byte_round_trip_datasets` |
 | ZC-11 | Same-path overwrite protection | Compress `data/sample.txt` to `data/sample.txt` | Rejected immediately without touching source file | Interactive CLI |
+| ZC-12 | Non-zero padding-bit rejection | Two-symbol input ABB with one corrupted padding bit | Decompression throws and removes incomplete output | test_nonzero_padding_bits_rejected |
