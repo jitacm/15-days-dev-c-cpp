@@ -29,6 +29,12 @@ public:
     ScheduleResult schedule(const std::vector<Process>& processes) const override;
 };
 
+class SRTFScheduler : public Scheduler {
+public:
+    std::string name() const override { return "SRTF (Preemptive SJF)"; }
+    ScheduleResult schedule(const std::vector<Process>& processes) const override;
+};
+
 class PriorityScheduler : public Scheduler {
 public:
     std::string name() const override { return "Priority (Non-Preemptive)"; }

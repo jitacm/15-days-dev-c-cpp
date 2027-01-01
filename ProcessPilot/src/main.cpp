@@ -90,7 +90,7 @@ void printBanner() {
     std::cout << "\n";
     std::cout << "+======================================================================+\n";
     std::cout << "|             PROCESSPILOT - CPU SCHEDULING SIMULATOR                  |\n";
-    std::cout << "|     FCFS, SJF, Priority & Round Robin Execution & Gantt Analyzer     |\n";
+    std::cout << "|      FCFS, SJF, SRTF, Priority & Round Robin Gantt Analyzer          |\n";
     std::cout << "+======================================================================+\n";
 }
 
@@ -104,10 +104,11 @@ void printMenu(std::size_t processCount) {
     std::cout << "|  5. Run SJF                                                          |\n";
     std::cout << "|  6. Run Priority Scheduling                                          |\n";
     std::cout << "|  7. Run Round Robin                                                  |\n";
-    std::cout << "|  8. Compare All Algorithms                                           |\n";
-    std::cout << "|  9. Export Results                                                   |\n";
-    std::cout << "| 10. Clear Processes                                                  |\n";
-    std::cout << "| 11. Exit                                                             |\n";
+    std::cout << "|  8. Run SRTF (Preemptive SJF)                                        |\n";
+    std::cout << "|  9. Compare All Algorithms                                           |\n";
+    std::cout << "| 10. Export Results                                                   |\n";
+    std::cout << "| 11. Clear Processes                                                  |\n";
+    std::cout << "| 12. Exit                                                             |\n";
     std::cout << "+----------------------------------------------------------------------+\n";
 }
 
@@ -274,12 +275,12 @@ int main() {
     while (running) {
         printMenu(processes.size());
         int choice = 0;
-        if (!promptInt("Select an option (1-11): ", choice)) {
+        if (!promptInt("Select an option (1-12): ", choice)) {
             if (std::cin.eof()) {
                 std::cout << "\nEnd of input detected. Exiting ProcessPilot.\n";
                 break;
             }
-            std::cout << "\n  [Error] Please enter a valid integer option (1-11).\n";
+            std::cout << "\n  [Error] Please enter a valid integer option (1-12).\n";
             continue;
         }
 
@@ -295,7 +296,8 @@ int main() {
                 break;
             case 4:
             case 5:
-            case 6: {
+            case 6:
+            case 8: {
                 if (processes.empty()) {
                     std::cout << "\n  [Error] No processes loaded. Add processes or load a CSV dataset first.\n";
                     break;
@@ -305,8 +307,10 @@ int main() {
                     scheduler = std::make_unique<FCFSScheduler>();
                 } else if (choice == 5) {
                     scheduler = std::make_unique<SJFScheduler>();
-                } else {
+                } else if (choice == 6) {
                     scheduler = std::make_unique<PriorityScheduler>();
+                } else {
+                    scheduler = std::make_unique<SRTFScheduler>();
                 }
                 lastSingleResult = scheduler->schedule(processes);
                 hasLastSingle = true;
@@ -329,7 +333,7 @@ int main() {
                 displayScheduleResult(lastSingleResult);
                 break;
             }
-            case 8: {
+            case 9: {
                 if (processes.empty()) {
                     std::cout << "\n  [Error] No processes loaded. Add processes or load a CSV dataset first.\n";
                     break;
@@ -343,12 +347,13 @@ int main() {
                 lastComparison.clear();
                 lastComparison.push_back(FCFSScheduler().schedule(processes));
                 lastComparison.push_back(SJFScheduler().schedule(processes));
+                lastComparison.push_back(SRTFScheduler().schedule(processes));
                 lastComparison.push_back(PriorityScheduler().schedule(processes));
                 lastComparison.push_back(RoundRobinScheduler(quantum).schedule(processes));
                 displayComparisonTable(lastComparison);
                 break;
             }
-            case 9: {
+            case 10: {
                 if (!hasLastSingle && lastComparison.empty()) {
                     std::cout << "\n  [Info] Run a scheduler or comparison before exporting results.\n";
                     break;
@@ -385,7 +390,7 @@ int main() {
                 }
                 break;
             }
-            case 10:
+            case 11:
                 if (processes.empty()) {
                     std::cout << "\n  [Info] Process list is already empty.\n";
                 } else if (promptConfirm("  Clear all loaded processes?")) {
@@ -395,13 +400,13 @@ int main() {
                     std::cout << "  [OK] Process list cleared.\n";
                 }
                 break;
-            case 11:
+            case 12:
                 if (promptConfirm("Are you sure you want to exit ProcessPilot?")) {
                     running = false;
                 }
                 break;
             default:
-                std::cout << "\n  [Error] Option " << choice << " is out of range (1-11).\n";
+                std::cout << "\n  [Error] Option " << choice << " is out of range (1-12).\n";
                 break;
         }
 
