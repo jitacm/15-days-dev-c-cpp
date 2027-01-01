@@ -115,3 +115,19 @@ void results(const Election *poll) {
             printf("%s (ID %d)\n", c->name, c->id);
     }
 }
+
+void turnout(const Election *poll) {
+    if (!poll->registered) {
+        puts("No voters registered.");
+        return;
+    }
+    int voted = 0;
+    for (int i = 0; i < poll->registered; i++)
+        if (poll->voters[i].voted)
+            voted++;
+    printf("Registered voters: %d\n", poll->registered);
+    printf("Votes cast:        %d\n", voted);
+    printf("Yet to vote:       %d\n", poll->registered - voted);
+    printf("Turnout:           %.1f%%\n",
+           voted * 100.0 / poll->registered);
+}

@@ -8,9 +8,9 @@ int main(void) {
     while (!feof(stdin) && !ferror(stdin)) {
         puts("\nVoteTrack  ---------------------------\n1. Register "
              "Candidate\n2. View Candidates\n3. Register Voter\n4. Cast "
-             "Vote\n5. View Results\n6. Exit");
-        int choice = number("Choice: ", 1, 6);
-        if (!choice || choice == 6)
+             "Vote\n5. View Results\n6. Turnout Report\n7. Exit");
+        int choice = number("Choice: ", 1, 7);
+        if (!choice || choice == 7)
             break;
         switch (choice) {
         case 1:
@@ -27,6 +27,9 @@ int main(void) {
             break;
         case 5:
             results(&poll);
+            break;
+        case 6:
+            turnout(&poll);
             break;
         }
     }
