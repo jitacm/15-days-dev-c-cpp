@@ -1,0 +1,6 @@
+id,name,arrival_time,burst_time,priority
+1,BootLoader,2,4,2
+2,NetPoller,2,6,3
+3,IdleGapTask,15,5,1
+4,ShortBurst,16,2,2
+5,DiskFlush,25,7,4

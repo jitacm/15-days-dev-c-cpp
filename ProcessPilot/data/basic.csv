@@ -1,0 +1,5 @@
+id,name,arrival_time,burst_time,priority
+1,InitService,0,5,2
+2,AuthDaemon,1,3,1
+3,LogIndexer,2,8,4
+4,CacheSync,3,6,3
