@@ -35,6 +35,7 @@ typedef struct {
     MemoryBlock *head;
     size_t total_memory;
     uint32_t next_block_id;
+    MemoryBlock *next_fit_cursor;
     bool initialized;
 } MemoryManager;
 

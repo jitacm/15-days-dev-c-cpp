@@ -39,6 +39,7 @@ void mem_manager_construct(MemoryManager *mgr) {
     mgr->head = NULL;
     mgr->total_memory = 0;
     mgr->next_block_id = 1;
+    mgr->next_fit_cursor = NULL;
     mgr->initialized = false;
 }
 
@@ -60,6 +61,7 @@ MemStatus mem_init(MemoryManager *mgr, size_t total_size) {
     mgr->head = initial;
     mgr->total_memory = total_size;
     mgr->next_block_id = 2U;
+    mgr->next_fit_cursor = NULL;
     mgr->initialized = true;
     return MEM_OK;
 }
@@ -91,6 +93,7 @@ void mem_destroy(MemoryManager *mgr) {
     mgr->head = NULL;
     mgr->total_memory = 0;
     mgr->next_block_id = 1U;
+    mgr->next_fit_cursor = NULL;
     mgr->initialized = false;
 }
 
@@ -124,6 +127,9 @@ size_t mem_coalesce_free_blocks(MemoryManager *mgr) {
             }
             current->size += victim->size;
             current->next = victim->next;
+            if (mgr->next_fit_cursor == victim) {
+                mgr->next_fit_cursor = current;
+            }
             free(victim);
             merged++;
         } else {

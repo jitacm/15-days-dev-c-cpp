@@ -18,10 +18,11 @@ static bool prompt_strategy(AllocationStrategy *out_strategy) {
     printf("    1. First Fit\n");
     printf("    2. Best Fit\n");
     printf("    3. Worst Fit\n");
-    if (!util_prompt_int("  Enter strategy (1-3): ", &choice)) {
+        printf("    4. Next Fit\n");
+    if (!util_prompt_int("  Enter strategy (1-4): ", &choice)) {
         return false;
     }
-    if (choice < 1 || choice > 3) {
+    if (choice < 1 || choice > 4) {
         return false;
     }
     *out_strategy = (AllocationStrategy)choice;
@@ -275,7 +276,7 @@ static void handle_sample_simulation(MemoryManager *mgr) {
     printf("\n  Available Sample Scenarios:\n");
     printf("    1. data/basic.txt         (Basic allocations and coalescing)\n");
     printf("    2. data/fragmentation.txt (External fragmentation demonstration)\n");
-    printf("    3. data/comparison.txt    (First Fit vs Best Fit vs Worst Fit)\n");
+    printf("    3. data/comparison.txt    (First Fit vs Best Fit vs Worst Fit vs Next Fit)\n");
     printf("    4. Custom simulation file path\n");
 
     int file_choice = 0;
@@ -301,7 +302,7 @@ static void handle_sample_simulation(MemoryManager *mgr) {
 
     printf("\n  Execution Mode:\n");
     printf("    1. Run with a single strategy (updates active workspace)\n");
-    printf("    2. Compare all three strategies side by side\n");
+    printf("    2. Compare all FOUR strategies side by side\n");
 
     int mode = 0;
     if (!util_prompt_int("  Select mode (1-2): ", &mode) || (mode != 1 && mode != 2)) {
@@ -329,16 +330,17 @@ static void handle_sample_simulation(MemoryManager *mgr) {
         vis_print_blocks_table(mgr);
         vis_print_memory_map(mgr);
     } else {
-        AllocationStrategy strategies[3] = {
+        AllocationStrategy strategies[4] = {
             ALLOC_FIRST_FIT,
             ALLOC_BEST_FIT,
-            ALLOC_WORST_FIT
+            ALLOC_WORST_FIT,
+            ALLOC_NEXT_FIT,
         };
 
         printf("\n  Comparing strategies on '%s' (isolated runs)...\n", path);
         vis_print_comparison_header();
 
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 4; i++) {
             MemoryManager temp_mgr;
             mem_manager_construct(&temp_mgr);
             SimRunCounts counts;
