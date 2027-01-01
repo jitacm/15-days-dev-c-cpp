@@ -37,7 +37,8 @@ void vis_print_menu(const MemoryManager *mgr) {
     printf("|  6. View Memory Statistics                                           |\n");
     printf("|  7. Run Sample Simulation                                            |\n");
     printf("|  8. Reset Simulation                                                 |\n");
-    printf("|  9. Exit                                                             |\n");
+    printf("|  9. Export Memory Report to File                                     |\n");
+    printf("| 10. Exit                                                             |\n");
     printf("+----------------------------------------------------------------------+\n");
 }
 
