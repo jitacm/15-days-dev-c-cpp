@@ -19,5 +19,7 @@ class TextEditor {
     void edit();
     void removeLine();
     void save(bool as);
+    void findText() const;
+    void statistics() const;
 };
 #endif
