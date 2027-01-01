@@ -53,10 +53,10 @@
 
 ## Project Overview
 
-**ProcessPilot** is an interactive C++17 operating systems CPU scheduling simulator that evaluates how single-core scheduling policies dispatch ready processes over logical discrete time. It implements **First Come First Serve (FCFS)**, **Non-Preemptive Shortest Job First (SJF)**, **Non-Preemptive Priority Scheduling**, and **Round Robin (RR)**, generates synchronized ASCII Gantt charts (with automatic tabular fallback for long timelines), computes per-process and aggregate metrics, and exports structured CSV reports.
+**ProcessPilot** is an interactive C++17 operating systems CPU scheduling simulator that evaluates how single-core scheduling policies dispatch ready processes over logical discrete time. It implements **First Come First Serve (FCFS)**, **Non-Preemptive Shortest Job First (SJF)**, **Non-Preemptive Priority Scheduling**, **Round Robin (RR)**, and **Shortest Remaining Time First (SRTF)** (preemptive SJF), generates synchronized ASCII Gantt charts (with automatic tabular fallback for long timelines), computes per-process and aggregate metrics, and exports structured CSV reports.
 
 - **Intended Users:** Operating systems students, instructors, and developers analyzing scheduling trade-offs between throughput, waiting time, and responsiveness.
-- **Core Functionality:** Interactive process registration, CSV workload import, four discrete-time scheduling engines, explicit `IDLE` gap modeling, side-by-side comparison, and CSV report export.
+- **Core Functionality:** Interactive process registration, CSV workload import, five discrete-time scheduling engines, explicit `IDLE` gap modeling, side-by-side comparison, and CSV report export.
 
 ![ProcessPilot Ready Queue and Execution Concept](assets/images/concept.png)
 
@@ -118,7 +118,7 @@ ProcessPilot provides a deterministic logical-time testbed—without creating or
 
 | Concept | Implementation | Source |
 | :--- | :--- | :--- |
-| **Polymorphic Dispatch** | Abstract `Scheduler` interface implemented by `FCFSScheduler`, `SJFScheduler`, `PriorityScheduler`, `RoundRobinScheduler` | [`include/Scheduler.hpp`](include/Scheduler.hpp) |
+| **Polymorphic Dispatch** | Abstract `Scheduler` interface implemented by `FCFSScheduler`, `SJFScheduler`, `SRTFScheduler`, `PriorityScheduler`, `RoundRobinScheduler` | [`include/Scheduler.hpp`](include/Scheduler.hpp) |
 | **Dataset Immutability** | Every `schedule(const std::vector<Process>&)` copies input into `working` before simulation | [`src/FCFS.cpp`](src/FCFS.cpp), [`src/RoundRobin.cpp`](src/RoundRobin.cpp) |
 | **FIFO Ready Queue** | `std::queue<std::size_t>` tracks ready indices and enqueues new arrivals before re-queuing preempted tasks | [`src/RoundRobin.cpp`](src/RoundRobin.cpp) |
 | **Metric Aggregation** | `MetricsCalculator::computeAggregate()` calculates averages, utilization, and throughput | [`src/Metrics.cpp`](src/Metrics.cpp) |
@@ -135,6 +135,7 @@ flowchart TB
     CLI --> Gantt["GanttChart (src/GanttChart.cpp)"]
     Sched --> FCFS["FCFSScheduler"]
     Sched --> SJF["SJFScheduler"]
+    Sched --> SRTF["SRTFScheduler"]
     Sched --> Prio["PriorityScheduler"]
     Sched --> RR["RoundRobinScheduler"]
     FCFS --> Metrics["MetricsCalculator (src/Metrics.cpp)"]
@@ -278,6 +279,7 @@ ProcessPilot/
 │   ├── Process.cpp
 │   ├── RoundRobin.cpp
 │   ├── SJF.cpp
+│   ├── SRTF.cpp
 │   └── main.cpp
 ├── tests/
 │   ├── TEST_CASES.md
@@ -295,7 +297,7 @@ ProcessPilot/
 | File | Role | Key Symbols |
 | :--- | :--- | :--- |
 | [`include/Process.hpp`](include/Process.hpp) / [`src/Process.cpp`](src/Process.cpp) | Process data model & field validation | `Process`, `Process::validate` |
-| [`include/Scheduler.hpp`](include/Scheduler.hpp) | Abstract scheduler base and 4 concrete classes | `Scheduler`, `FCFSScheduler`, `SJFScheduler`, `PriorityScheduler`, `RoundRobinScheduler` |
+| [`include/Scheduler.hpp`](include/Scheduler.hpp) | Abstract scheduler base and 5 concrete classes | `Scheduler`, `FCFSScheduler`, `SJFScheduler`, `SRTFScheduler`, `PriorityScheduler`, `RoundRobinScheduler` |
 | [`src/FCFS.cpp`](src/FCFS.cpp) | Arrival-ordered non-preemptive execution | `FCFSScheduler::schedule` |
 | [`src/SJF.cpp`](src/SJF.cpp) | Shortest available burst selection | `SJFScheduler::schedule` |
 | [`src/PriorityScheduler.cpp`](src/PriorityScheduler.cpp) | Lowest-priority-number-first non-preemptive scheduler | `PriorityScheduler::schedule` |
@@ -312,10 +314,10 @@ ProcessPilot/
 
 - Interactive process addition with duplicate PID, arrival (`>= 0`), and burst (`> 0`) validation.
 - CSV workload loading with strict 5-column and duplicate checks.
-- Four CPU scheduling algorithms: FCFS, SJF (non-preemptive), Priority (non-preemptive), and Round Robin.
+- Five CPU scheduling algorithms: FCFS, SJF (non-preemptive), SRTF (preemptive), Priority (non-preemptive), and Round Robin.
 - Exact per-process metrics (`FirstExec`, `Completion`, `Turnaround`, `Waiting`, `Response`) and aggregate metrics (`Avg Wait`, `Avg Turnaround`, `Avg Response`, `CPU Utilization`, `Throughput`).
 - Formatted console Gantt chart with explicit `IDLE` blocks and tabular fallback for timelines exceeding 14 slices.
-- Side-by-side 4-algorithm comparison and CSV export.
+- Side-by-side 5-algorithm comparison and CSV export.
 
 ---
 
@@ -327,10 +329,13 @@ Sorts processes stably by `(arrivalTime, id)`. Runs each process to completion; 
 ### 2. Shortest Job First (`SJF`)
 At each decision point `currentTime`, selects the unfinished arrived process (`arrivalTime <= currentTime`) with minimum `burstTime`. Ties break deterministically by earlier `arrivalTime`, then lower `id`.
 
-### 3. Priority Scheduling (`PriorityScheduler`)
+### 3. Shortest Remaining Time First (`SRTFScheduler`)
+Preemptive SJF: at each decision point, selects the arrived unfinished process with the smallest remaining burst time. A newly arrived process preempts the running process only when its remaining time is strictly shorter. Equal remaining times retain the current process; initial ties are resolved by arrival time and then PID. CPU idle intervals are explicitly recorded.
+
+### 4. Priority Scheduling (`PriorityScheduler`)
 Selects the arrived unfinished process with the **lowest numerical `priority`** (where `1` outranks `4`). Ties break deterministically by earlier `arrivalTime`, then lower `id`.
 
-### 4. Round Robin (`RoundRobinScheduler`)
+### 5. Round Robin (`RoundRobinScheduler`)
 Maintains a FIFO `readyQueue` with time quantum $Q > 0$:
 ```text
 enqueue all processes with arrivalTime <= currentTime in (arrivalTime, id) order
@@ -372,6 +377,7 @@ Let $n$ be the number of processes and $S$ be the number of Round Robin executio
 | **FCFS** | $O(n \log n)$ | $O(n)$ | Dominated by arrival sort |
 | **SJF (Non-Preemptive)** | $O(n^2)$ | $O(n)$ | Linear ready scan per dispatch |
 | **Priority (Non-Preemptive)** | $O(n^2)$ | $O(n)$ | Linear ready scan per dispatch |
+| **SRTF (Preemptive)** | $O(n^2 + B)$ | $O(n)$ | $B$ is total simulated burst time |
 | **Round Robin** | $O(n \log n + S)$ | $O(n + S)$ | $S$ depends inversely on quantum $Q$ |
 
 ---
@@ -404,21 +410,21 @@ cd ProcessPilot
 ### Windows PowerShell
 
 ```powershell
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/Process.cpp src/FCFS.cpp src/SJF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp -o processpilot.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/Process.cpp src/FCFS.cpp src/SJF.cpp src/SRTF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp -o processpilot.exe
 .\processpilot.exe
 ```
 
 ### Windows Command Prompt (CMD)
 
 ```cmd
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/Process.cpp src/FCFS.cpp src/SJF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp -o processpilot.exe
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/Process.cpp src/FCFS.cpp src/SJF.cpp src/SRTF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp -o processpilot.exe
 processpilot.exe
 ```
 
 ### Linux and macOS
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/Process.cpp src/FCFS.cpp src/SJF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp -o processpilot
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/Process.cpp src/FCFS.cpp src/SJF.cpp src/SRTF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp -o processpilot
 ./processpilot
 ```
 
@@ -444,10 +450,10 @@ make clean
 ## How to Use
 
 - Options `1–3` manage the active process workload (add manually, inspect table, or load CSV).
-- Options `4–7` execute FCFS, SJF, Priority, or Round Robin (prompting for time quantum $Q > 0$).
-- Option `8` compares all four schedulers on the exact same process list without mutating it.
-- Option `9` exports the last single-algorithm detail table or comparison table to a CSV file.
-- Options `10–11` clear processes or exit safely after confirmation.
+- Options `4–8` execute FCFS, SJF, Priority, Round Robin, or SRTF (prompting for time quantum $Q > 0$ for Round Robin).
+- Option `9` compares all five schedulers on the exact same process list without mutating it.
+- Option `10` exports the last single-algorithm detail table or comparison table to a CSV file.
+- Option `11` clears processes. Option `12` exits safely after confirmation.
 
 ---
 
@@ -503,7 +509,7 @@ All scheduler state lives in standard STL containers (`std::vector`, `std::queue
 ## Testing Instructions
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/test_main.cpp src/Process.cpp src/FCFS.cpp src/SJF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp -o processpilot_tests
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/test_main.cpp src/Process.cpp src/FCFS.cpp src/SJF.cpp src/SRTF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp -o processpilot_tests
 ./processpilot_tests
 ```
 

@@ -1,10 +1,9 @@
-#ifndef PROCESSPILOT_SCHEDULER_HPP
+﻿#ifndef PROCESSPILOT_SCHEDULER_HPP
 #define PROCESSPILOT_SCHEDULER_HPP
 
 #include "Metrics.hpp"
 #include "Process.hpp"
 
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -26,6 +25,12 @@ public:
 class SJFScheduler : public Scheduler {
 public:
     std::string name() const override { return "SJF (Non-Preemptive)"; }
+    ScheduleResult schedule(const std::vector<Process>& processes) const override;
+};
+
+class SRTFScheduler : public Scheduler {
+public:
+    std::string name() const override { return "SRTF (Preemptive)"; }
     ScheduleResult schedule(const std::vector<Process>& processes) const override;
 };
 

@@ -204,6 +204,143 @@ bool test_turnaround_and_response_time_calculation() {
     return true;
 }
 
+// SRTF-specific tests
+
+bool test_srtf_preemption() {
+    std::vector<Process> procs = {
+        Process(1, "P1", 0, 9, 1),
+        Process(2, "P2", 2, 4, 1),
+        Process(3, "P3", 4, 1, 1)
+    };
+
+    ScheduleResult res = SRTFScheduler().schedule(procs);
+
+    ASSERT_TRUE(res.gantt.size() == 5, "SRTF produces five execution slices");
+
+    ASSERT_TRUE(res.gantt[0].processId == 1 &&
+                res.gantt[0].startTime == 0 &&
+                res.gantt[0].endTime == 2, "P1 runs from 0 to 2");
+
+    ASSERT_TRUE(res.gantt[1].processId == 2 &&
+                res.gantt[1].startTime == 2 &&
+                res.gantt[1].endTime == 4, "P2 preempts P1 from 2 to 4");
+
+    ASSERT_TRUE(res.gantt[2].processId == 3 &&
+                res.gantt[2].startTime == 4 &&
+                res.gantt[2].endTime == 5, "P3 preempts P2 from 4 to 5");
+
+    ASSERT_TRUE(res.gantt[3].processId == 2 &&
+                res.gantt[3].startTime == 5 &&
+                res.gantt[3].endTime == 7, "P2 resumes from 5 to 7");
+
+    ASSERT_TRUE(res.gantt[4].processId == 1 &&
+                res.gantt[4].startTime == 7 &&
+                res.gantt[4].endTime == 14, "P1 resumes and finishes at 14");
+
+    ASSERT_TRUE(findMetric(res, 1).completionTime == 14, "P1 completion 14");
+    ASSERT_TRUE(findMetric(res, 2).completionTime == 7, "P2 completion 7");
+    ASSERT_TRUE(findMetric(res, 3).completionTime == 5, "P3 completion 5");
+
+    ASSERT_TRUE(findMetric(res, 1).waitingTime == 5, "P1 waiting time 5");
+    ASSERT_TRUE(findMetric(res, 2).waitingTime == 1, "P2 waiting time 1");
+    ASSERT_TRUE(findMetric(res, 3).waitingTime == 0, "P3 waiting time 0");
+
+    return true;
+}
+
+bool test_srtf_equal_remaining_time_keeps_current() {
+    std::vector<Process> procs = {
+        Process(1, "P1", 0, 4, 1),
+        Process(2, "P2", 2, 2, 1)
+    };
+
+    ScheduleResult res = SRTFScheduler().schedule(procs);
+
+    ASSERT_TRUE(res.gantt.size() == 2, "equal remaining time does not cause preemption");
+    ASSERT_TRUE(res.gantt[0].processId == 1, "currently running P1 retains CPU");
+    ASSERT_TRUE(res.gantt[0].startTime == 0 && res.gantt[0].endTime == 4,
+                "P1 completes from 0 to 4");
+    ASSERT_TRUE(res.gantt[1].processId == 2, "P2 runs after P1");
+    ASSERT_TRUE(res.gantt[1].startTime == 4 && res.gantt[1].endTime == 6,
+                "P2 runs from 4 to 6");
+
+    return true;
+}
+
+bool test_srtf_idle_periods() {
+    std::vector<Process> procs = {
+        Process(1, "First", 3, 2, 1),
+        Process(2, "Second", 10, 1, 1)
+    };
+
+    ScheduleResult res = SRTFScheduler().schedule(procs);
+
+    ASSERT_TRUE(res.gantt.size() == 4, "four slices including two idle periods");
+    ASSERT_TRUE(res.gantt[0].isIdle &&
+                res.gantt[0].startTime == 0 &&
+                res.gantt[0].endTime == 3, "initial idle period");
+
+    ASSERT_TRUE(res.gantt[1].processId == 1 &&
+                res.gantt[1].startTime == 3 &&
+                res.gantt[1].endTime == 5, "first process runs from 3 to 5");
+
+    ASSERT_TRUE(res.gantt[2].isIdle &&
+                res.gantt[2].startTime == 5 &&
+                res.gantt[2].endTime == 10, "second idle period");
+
+    ASSERT_TRUE(res.gantt[3].processId == 2 &&
+                res.gantt[3].startTime == 10 &&
+                res.gantt[3].endTime == 11, "second process runs from 10 to 11");
+
+    ASSERT_TRUE(res.summary.totalIdleTime == 8, "total idle time is 8");
+
+    return true;
+}
+
+bool test_srtf_preserves_input_processes() {
+    std::vector<Process> procs = {
+        Process(1, "P1", 0, 8, 2),
+        Process(2, "P2", 2, 3, 1),
+        Process(3, "P3", 4, 1, 3)
+    };
+
+    const std::vector<Process> snapshot = procs;
+
+    SRTFScheduler().schedule(procs);
+
+    ASSERT_TRUE(procs.size() == snapshot.size(), "input process count unchanged");
+
+    for (std::size_t i = 0; i < procs.size(); ++i) {
+        ASSERT_TRUE(procs[i].id == snapshot[i].id, "process ID unchanged");
+        ASSERT_TRUE(procs[i].name == snapshot[i].name, "process name unchanged");
+        ASSERT_TRUE(procs[i].arrivalTime == snapshot[i].arrivalTime,
+                    "arrival time unchanged");
+        ASSERT_TRUE(procs[i].burstTime == snapshot[i].burstTime,
+                    "burst time unchanged");
+        ASSERT_TRUE(procs[i].priority == snapshot[i].priority,
+                    "priority unchanged");
+        ASSERT_TRUE(procs[i].remainingTime == snapshot[i].remainingTime,
+                    "remaining time unchanged");
+    }
+
+    return true;
+}
+
+bool test_srtf_empty_input_rejected() {
+    const std::vector<Process> procs;
+    bool threw = false;
+
+    try {
+        SRTFScheduler().schedule(procs);
+    } catch (const std::invalid_argument&) {
+        threw = true;
+    }
+
+    ASSERT_TRUE(threw, "empty process list must throw invalid_argument");
+
+    return true;
+}
+
 }  // namespace
 
 int main() {
@@ -221,6 +358,12 @@ int main() {
     RUN_TEST(test_invalid_quantum);
     RUN_TEST(test_waiting_time_calculation);
     RUN_TEST(test_turnaround_and_response_time_calculation);
+
+    RUN_TEST(test_srtf_preemption);
+    RUN_TEST(test_srtf_equal_remaining_time_keeps_current);
+    RUN_TEST(test_srtf_idle_periods);
+    RUN_TEST(test_srtf_preserves_input_processes);
+    RUN_TEST(test_srtf_empty_input_rejected);
 
     std::cout << "==================================================\n";
     std::cout << "Results: " << gTestsPassed << " / " << gTestsRun << " tests passed.\n";

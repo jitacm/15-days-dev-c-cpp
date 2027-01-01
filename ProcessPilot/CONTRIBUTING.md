@@ -75,8 +75,8 @@ ProcessPilot/
 ## Compilation and Verification
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/Process.cpp src/FCFS.cpp src/SJF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp -o processpilot
-g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/test_main.cpp src/Process.cpp src/FCFS.cpp src/SJF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp -o processpilot_tests
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude src/main.cpp src/Process.cpp src/FCFS.cpp src/SJF.cpp src/SRTF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp -o processpilot
+g++ -std=c++17 -Wall -Wextra -Wpedantic -Iinclude tests/test_main.cpp src/Process.cpp src/FCFS.cpp src/SJF.cpp src/SRTF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp -o processpilot_tests
 ./processpilot_tests
 ```
 

@@ -1,18 +1,18 @@
-CXX = g++
+﻿CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -Wpedantic -Iinclude
 TARGET = processpilot
 TEST_TARGET = processpilot_tests
 
-CORE_SRCS = src/Process.cpp src/FCFS.cpp src/SJF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp
+CORE_SRCS = src/Process.cpp src/FCFS.cpp src/SJF.cpp src/SRTF.cpp src/PriorityScheduler.cpp src/RoundRobin.cpp src/Metrics.cpp src/GanttChart.cpp src/FileManager.cpp
 APP_SRCS = src/main.cpp $(CORE_SRCS)
 TEST_SRCS = tests/test_main.cpp $(CORE_SRCS)
 
 ifeq ($(OS),Windows_NT)
-	EXE = .exe
-	RUN_PREFIX =
+EXE = .exe
+RUN_PREFIX =
 else
-	EXE =
-	RUN_PREFIX = ./
+EXE =
+RUN_PREFIX = ./
 endif
 
 .PHONY: all run test clean
