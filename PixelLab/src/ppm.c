@@ -45,10 +45,15 @@ static bool read_ppm_token(FILE *fp, char *buf, size_t buf_size) {
 
     if (ch == '#') {
         ungetc(ch, fp);
+    } else if (ch == '\r') {
+        int next_ch = fgetc(fp);
+        if (next_ch != '\n' && next_ch != EOF) {
+            ungetc(next_ch, fp);
+        }
     }
+
     return len > 0;
 }
-
 static bool parse_u32_token(const char *tok, uint32_t *out_val) {
     if (tok == NULL || tok[0] == '\0' || tok[0] == '-') {
         return false;

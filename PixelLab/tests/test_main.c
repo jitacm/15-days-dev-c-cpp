@@ -58,6 +58,36 @@ static bool test_ppm_loading(void) {
     return true;
 }
 
+static bool test_ppm_crlf_header_boundary(void) {
+    const char *path = "output/test_ppm_crlf.ppm";
+    const unsigned char header[] = "P6\r\n1 1\r\n255\r\n";
+    const unsigned char expected[] = {0x11, 0x22, 0x33};
+
+    FILE *fp = fopen(path, "wb");
+    ASSERT_TRUE(fp != NULL, "create CRLF PPM file");
+
+    ASSERT_TRUE(fwrite(header, 1, sizeof(header) - 1, fp) == sizeof(header) - 1,
+                "write CRLF PPM header");
+    ASSERT_TRUE(fwrite(expected, 1, sizeof(expected), fp) == sizeof(expected),
+                "write binary pixel data");
+    ASSERT_TRUE(fclose(fp) == 0, "close CRLF PPM file");
+
+    Image img;
+    img_init_empty(&img);
+    char err[256] = {0};
+
+    ASSERT_TRUE(ppm_load(path, &img, err, sizeof(err)), err);
+    ASSERT_TRUE(img.width == 1 && img.height == 1, "dimensions 1x1");
+
+    Pixel actual = {0, 0, 0};
+    ASSERT_TRUE(img_get_pixel(&img, 0, 0, &actual), "read pixel");
+    ASSERT_TRUE(actual.r == 0x11 && actual.g == 0x22 && actual.b == 0x33,
+                "CRLF header must preserve all binary pixel bytes");
+
+    img_free(&img);
+    remove(path);
+    return true;
+}
 static bool test_grayscale_conversion(void) {
     Image img;
     img_init_empty(&img);
@@ -264,6 +294,7 @@ int main(void) {
 
     RUN_TEST(test_bmp_loading);
     RUN_TEST(test_ppm_loading);
+    RUN_TEST(test_ppm_crlf_header_boundary);
     RUN_TEST(test_grayscale_conversion);
     RUN_TEST(test_negative_transformation);
     RUN_TEST(test_brightness_clamping);

@@ -12,3 +12,4 @@
 | PL-08 | 3x3 Box blur | 3x3 image with `(90,180,27)` center | Center `(10,20,3)`, corner `(23,45,7)` | `test_blur_filtering` |
 | PL-09 | Malformed image rejection | Truncated BMP and P3 ASCII PPM | Both rejected cleanly with `false` | `test_malformed_image_rejection` |
 | PL-10 | Save & reload comparison | 5x3 padded BMP & PPM round-trip | All 15 pixels match identically | `test_save_and_reload_pixel_comparison` |
+| PL-11 | PPM CRLF header boundary | 1x1 P6 image with CRLF header and RGB bytes `(17,34,51)` | Loads the exact RGB values without treating the remaining LF as pixel data | `test_ppm_crlf_header_boundary` |
