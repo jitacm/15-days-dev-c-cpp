@@ -125,3 +125,20 @@ bool filter_sepia(Image *img) {
     }
     return true;
 }
+
+bool filter_threshold(Image *img, int threshold) {
+    if (!img_is_valid(img) || threshold < 0 || threshold > 255) {
+        return false;
+    }
+
+    size_t count = img_pixel_count(img);
+    for (size_t i = 0; i < count; i++) {
+        Pixel px = img->pixels[i];
+        double lum = 0.299 * (double)px.r + 0.587 * (double)px.g + 0.114 * (double)px.b;
+        uint8_t value = ((int)(lum + 0.5) >= threshold) ? 255U : 0U;
+        img->pixels[i].r = value;
+        img->pixels[i].g = value;
+        img->pixels[i].b = value;
+    }
+    return true;
+}
