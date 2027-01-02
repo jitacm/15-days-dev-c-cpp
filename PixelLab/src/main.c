@@ -64,7 +64,10 @@ static void print_menu(const PixelLabState *state) {
     printf("|  8. Apply Blur                                                       |\n");
     printf("|  9. Save Image                                                       |\n");
     printf("| 10. Restore Original Image                                           |\n");
-    printf("| 11. Exit                                                             |\n");
+    printf("| 11. Apply Sepia Filter                                               |\n");
+    printf("| 12. Apply Threshold (Black and White)                                |\n");
+    printf("| 13. Adjust Contrast                                                  |\n");
+    printf("| 14. Exit                                                             |\n");
     printf("+----------------------------------------------------------------------+\n");
 }
 
@@ -290,6 +293,45 @@ static void handle_save(const PixelLabState *state) {
     }
 }
 
+static void handle_threshold(PixelLabState *state) {
+    if (!img_is_valid(&state->current)) {
+        printf("\n  [Error] Load an image first.\n");
+        return;
+    }
+
+    int threshold = 0;
+    if (!pl_prompt_int("  Enter threshold value (0 to 255): ", &threshold) ||
+        threshold < 0 || threshold > 255) {
+        printf("  [Error] Threshold must be an integer between 0 and 255.\n");
+        return;
+    }
+
+    if (filter_threshold(&state->current, threshold)) {
+        printf("  [OK] Applied threshold %d. Image is now black and white.\n", threshold);
+    } else {
+        printf("  [Error] Threshold filter failed.\n");
+    }
+}
+static void handle_contrast(PixelLabState *state) {
+    if (!img_is_valid(&state->current)) {
+        printf("\n  [Error] Load an image first.\n");
+        return;
+    }
+
+    int percent = 0;
+    if (!pl_prompt_int("  Enter contrast adjustment (-100 to +100 percent): ", &percent) ||
+        percent < -100 || percent > 100) {
+        printf("  [Error] Contrast must be an integer between -100 and +100.\n");
+        return;
+    }
+
+    if (filter_contrast(&state->current, percent)) {
+        printf("  [OK] Contrast adjusted by %+d percent.\n", percent);
+    } else {
+        printf("  [Error] Contrast adjustment failed.\n");
+    }
+}
+
 static void handle_restore(PixelLabState *state) {
     if (!img_is_valid(&state->original)) {
         printf("\n  [Error] No original image loaded to restore.\n");
@@ -320,12 +362,12 @@ int main(void) {
     while (running) {
         print_menu(&state);
         int choice = 0;
-        if (!pl_prompt_int("Select an option (1-11): ", &choice)) {
+        if (!pl_prompt_int("Select an option (1-14): ", &choice)) {
             if (feof(stdin)) {
                 printf("\nEnd of input detected. Exiting PixelLab safely.\n");
                 break;
             }
-            printf("\n  [Error] Please enter a valid integer option (1-11).\n");
+            printf("\n  [Error] Please enter a valid integer option (1-14).\n");
             continue;
         }
 
@@ -375,12 +417,25 @@ int main(void) {
                 handle_restore(&state);
                 break;
             case 11:
+                if (!img_is_valid(&state.current)) {
+                    printf("\n  [Error] Load an image first.\n");
+                } else if (filter_sepia(&state.current)) {
+                    printf("  [OK] Applied sepia filter.\n");
+                }
+                break;
+            case 12:
+                handle_threshold(&state);
+                break;
+            case 13:
+                handle_contrast(&state);
+                break;
+            case 14:
                 if (pl_prompt_confirm("Are you sure you want to exit PixelLab?")) {
                     running = false;
                 }
                 break;
             default:
-                printf("\n  [Error] Option %d is out of range (1-11).\n", choice);
+                printf("\n  [Error] Option %d is out of range (1-14).\n", choice);
                 break;
         }
 
