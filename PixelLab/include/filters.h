@@ -9,5 +9,6 @@ bool filter_grayscale(Image *img);
 bool filter_negative(Image *img);
 bool filter_brightness(Image *img, int delta);
 bool filter_box_blur(Image *img);
-
+bool filter_sepia(Image *img);
+bool filter_threshold(Image *img, int threshold);
 #endif /* PIXELLAB_FILTERS_H */

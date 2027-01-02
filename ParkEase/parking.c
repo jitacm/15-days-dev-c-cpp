@@ -191,9 +191,22 @@ void displayVehicles(const Vehicle slots[])
 void checkAvailability(const Vehicle slots[])
 {
     int occupied = occupiedCount(slots);
+        int cars = 0;
+    int bikes = 0;
+
+    for (int i = 0; i < MAX_SLOTS; i++) {
+        if (slots[i].isOccupied) {
+            if (strcmp(slots[i].vehicleType, "Car") == 0)
+                cars++;
+            else if (strcmp(slots[i].vehicleType, "Bike") == 0)
+                bikes++;
+        }
+    }
     puts("\n========== PARKING STATUS ==========");
     printf("Total parking slots      : %02d\n", MAX_SLOTS);
     printf("Occupied parking slots   : %02d\n", occupied);
     printf("Available parking slots  : %02d\n", MAX_SLOTS - occupied);
+    printf("Cars parked             : %02d\n", cars);
+    printf("Bikes parked            : %02d\n", bikes);
     puts("====================================");
 }

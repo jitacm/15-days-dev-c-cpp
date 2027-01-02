@@ -107,3 +107,38 @@ bool filter_box_blur(Image *img) {
     img->pixels = blurred.pixels;
     return true;
 }
+
+bool filter_sepia(Image *img) {
+    if (!img_is_valid(img)) {
+        return false;
+    }
+
+    size_t count = img_pixel_count(img);
+    for (size_t i = 0; i < count; i++) {
+        Pixel px = img->pixels[i];
+        double tr = 0.393 * (double)px.r + 0.769 * (double)px.g + 0.189 * (double)px.b;
+        double tg = 0.349 * (double)px.r + 0.686 * (double)px.g + 0.168 * (double)px.b;
+        double tb = 0.272 * (double)px.r + 0.534 * (double)px.g + 0.131 * (double)px.b;
+        img->pixels[i].r = clamp_channel((int)(tr + 0.5));
+        img->pixels[i].g = clamp_channel((int)(tg + 0.5));
+        img->pixels[i].b = clamp_channel((int)(tb + 0.5));
+    }
+    return true;
+}
+
+bool filter_threshold(Image *img, int threshold) {
+    if (!img_is_valid(img) || threshold < 0 || threshold > 255) {
+        return false;
+    }
+
+    size_t count = img_pixel_count(img);
+    for (size_t i = 0; i < count; i++) {
+        Pixel px = img->pixels[i];
+        double lum = 0.299 * (double)px.r + 0.587 * (double)px.g + 0.114 * (double)px.b;
+        uint8_t value = ((int)(lum + 0.5) >= threshold) ? 255U : 0U;
+        img->pixels[i].r = value;
+        img->pixels[i].g = value;
+        img->pixels[i].b = value;
+    }
+    return true;
+}

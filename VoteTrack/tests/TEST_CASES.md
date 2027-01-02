@@ -23,3 +23,6 @@ Verification records reflect scripted replay of the manual steps on Linux using 
 | VO-15 | Maximum ID | Fresh session with sample data | 3 → 999999 → Lee → 6 | Enter sequence, check maximum id | Voter registered | Passed on Linux |
 | VO-16 | Invalid choice | Fresh session with sample data | abc → 0 → 999999999999999999999999 → 6 | Enter sequence, check invalid choice | from 1 to 6 | Passed on Linux |
 | VO-17 | Input ends | Fresh session with sample data | 1 → 1 → EOF | Enter sequence, check input ends | Session closed. | Passed on Linux |
+| VO-18 | Turnout report | Fresh session with sample data | 1 → 1 → Ira Bell → Maple → 3 → 11 → Lee Rai → 3 → 12 → Ash Day → 4 → 11 → 1 → y → 6 → 7 | Enter sequence, check turnout report | Registered voters: 2 · Votes cast: 1 · Turnout: 50.0% · Pending voters: 1 · 12 Ash Day | Passed on Linux |
+| VO-19 | Turnout with no voters | Fresh session with sample data | 6 → 7 | Enter sequence, check turnout with no voters | Registered voters: 0 · Votes cast: 0 · Turnout: 0.0% · Pending voters: 0 | Passed on Linux |
+
