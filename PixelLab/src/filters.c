@@ -142,3 +142,29 @@ bool filter_threshold(Image *img, int threshold) {
     }
     return true;
 }
+
+static uint8_t contrast_channel(uint8_t channel, double factor) {
+    double value = ((double)channel - 128.0) * factor + 128.0;
+    if (value < 0.0) {
+        return 0U;
+    }
+    if (value > 255.0) {
+        return 255U;
+    }
+    return (uint8_t)(value + 0.5);
+}
+
+bool filter_contrast(Image *img, int percent) {
+    if (!img_is_valid(img) || percent < -100 || percent > 100) {
+        return false;
+    }
+
+    double factor = 1.0 + (double)percent / 100.0;
+    size_t count = img_pixel_count(img);
+    for (size_t i = 0; i < count; i++) {
+        img->pixels[i].r = contrast_channel(img->pixels[i].r, factor);
+        img->pixels[i].g = contrast_channel(img->pixels[i].g, factor);
+        img->pixels[i].b = contrast_channel(img->pixels[i].b, factor);
+    }
+    return true;
+}
