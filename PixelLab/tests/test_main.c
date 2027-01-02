@@ -275,6 +275,26 @@ static bool test_sepia_filter(void) {
     img_free(&img);
     return true;
 }
+static bool test_threshold_filter(void) {
+    Image img;
+    img_init_empty(&img);
+    ASSERT_TRUE(img_allocate(&img, 2, 1, IMG_FMT_PPM_P6), "alloc");
+    ASSERT_TRUE(img_set_pixel(&img, 0, 0, (Pixel){100, 150, 200}), "set px0");
+    ASSERT_TRUE(img_set_pixel(&img, 1, 0, (Pixel){10, 20, 30}), "set px1");
+
+    ASSERT_TRUE(!filter_threshold(&img, 300), "threshold above 255 rejected");
+    ASSERT_TRUE(filter_threshold(&img, 128), "threshold 128");
+    Pixel p0 = {0, 0, 0};
+    Pixel p1 = {0, 0, 0};
+    ASSERT_TRUE(img_get_pixel(&img, 0, 0, &p0), "get p0");
+    ASSERT_TRUE(img_get_pixel(&img, 1, 0, &p1), "get p1");
+
+    ASSERT_TRUE(p0.r == 255 && p0.g == 255 && p0.b == 255, "bright pixel becomes white");
+    ASSERT_TRUE(p1.r == 0 && p1.g == 0 && p1.b == 0, "dark pixel becomes black");
+
+    img_free(&img);
+    return true;
+}
 
 int main(void) {
     printf("==================================================\n");
@@ -292,6 +312,7 @@ int main(void) {
     RUN_TEST(test_malformed_image_rejection);
     RUN_TEST(test_save_and_reload_pixel_comparison);
     RUN_TEST(test_sepia_filter);
+    RUN_TEST(test_threshold_filter);
 
     printf("==================================================\n");
     printf("Results: %d / %d tests passed.\n", tests_passed, tests_run);
