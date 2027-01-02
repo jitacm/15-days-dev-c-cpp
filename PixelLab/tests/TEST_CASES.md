@@ -13,3 +13,4 @@
 | PL-09 | Malformed image rejection | Truncated BMP and P3 ASCII PPM | Both rejected cleanly with `false` | `test_malformed_image_rejection` |
 | PL-10 | Save & reload comparison | 5x3 padded BMP & PPM round-trip | All 15 pixels match identically | `test_save_and_reload_pixel_comparison` |
 | PL-11 | Sepia filter | `(100,150,200)` and `(255,255,255)` | `(192,171,134)` and clamped `(255,255,239)` | `test_sepia_filter` |
+| PL-12 | Threshold filter | `(100,150,200)` and `(10,20,30)` at threshold `128` | White `(255,255,255)` and black `(0,0,0)`; `300` rejected | `test_threshold_filter` |
