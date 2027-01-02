@@ -1,0 +1,13 @@
+#ifndef PIXELLAB_FILTERS_H
+#define PIXELLAB_FILTERS_H
+
+#include "image.h"
+
+#include <stdbool.h>
+
+bool filter_grayscale(Image *img);
+bool filter_negative(Image *img);
+bool filter_brightness(Image *img, int delta);
+bool filter_box_blur(Image *img);
+
+#endif /* PIXELLAB_FILTERS_H */

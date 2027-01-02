@@ -1,0 +1,109 @@
+#include "filters.h"
+
+#include <stdlib.h>
+
+static uint8_t clamp_channel(int value) {
+    if (value < 0) {
+        return 0U;
+    }
+    if (value > 255) {
+        return 255U;
+    }
+    return (uint8_t)value;
+}
+
+bool filter_grayscale(Image *img) {
+    if (!img_is_valid(img)) {
+        return false;
+    }
+
+    size_t count = img_pixel_count(img);
+    for (size_t i = 0; i < count; i++) {
+        Pixel px = img->pixels[i];
+        double lum = 0.299 * (double)px.r + 0.587 * (double)px.g + 0.114 * (double)px.b;
+        uint8_t gray = clamp_channel((int)(lum + 0.5));
+        img->pixels[i].r = gray;
+        img->pixels[i].g = gray;
+        img->pixels[i].b = gray;
+    }
+    return true;
+}
+
+bool filter_negative(Image *img) {
+    if (!img_is_valid(img)) {
+        return false;
+    }
+
+    size_t count = img_pixel_count(img);
+    for (size_t i = 0; i < count; i++) {
+        img->pixels[i].r = (uint8_t)(255U - img->pixels[i].r);
+        img->pixels[i].g = (uint8_t)(255U - img->pixels[i].g);
+        img->pixels[i].b = (uint8_t)(255U - img->pixels[i].b);
+    }
+    return true;
+}
+
+bool filter_brightness(Image *img, int delta) {
+    if (!img_is_valid(img)) {
+        return false;
+    }
+
+    size_t count = img_pixel_count(img);
+    for (size_t i = 0; i < count; i++) {
+        img->pixels[i].r = clamp_channel((int)img->pixels[i].r + delta);
+        img->pixels[i].g = clamp_channel((int)img->pixels[i].g + delta);
+        img->pixels[i].b = clamp_channel((int)img->pixels[i].b + delta);
+    }
+    return true;
+}
+
+bool filter_box_blur(Image *img) {
+    if (!img_is_valid(img)) {
+        return false;
+    }
+
+    Image blurred;
+    img_init_empty(&blurred);
+    if (!img_allocate(&blurred, img->width, img->height, img->format)) {
+        return false;
+    }
+
+    /* Border pixels average only valid in-bounds neighbors to preserve brightness. */
+    for (uint32_t y = 0; y < img->height; y++) {
+        for (uint32_t x = 0; x < img->width; x++) {
+            uint32_t sum_r = 0;
+            uint32_t sum_g = 0;
+            uint32_t sum_b = 0;
+            uint32_t neighbors = 0;
+
+            for (int dy = -1; dy <= 1; dy++) {
+                int64_t ny = (int64_t)y + (int64_t)dy;
+                if (ny < 0 || ny >= (int64_t)img->height) {
+                    continue;
+                }
+                for (int dx = -1; dx <= 1; dx++) {
+                    int64_t nx = (int64_t)x + (int64_t)dx;
+                    if (nx < 0 || nx >= (int64_t)img->width) {
+                        continue;
+                    }
+                    Pixel sample = {0, 0, 0};
+                    img_get_pixel(img, (uint32_t)nx, (uint32_t)ny, &sample);
+                    sum_r += sample.r;
+                    sum_g += sample.g;
+                    sum_b += sample.b;
+                    neighbors++;
+                }
+            }
+
+            Pixel out_px;
+            out_px.r = (uint8_t)((sum_r + neighbors / 2U) / neighbors);
+            out_px.g = (uint8_t)((sum_g + neighbors / 2U) / neighbors);
+            out_px.b = (uint8_t)((sum_b + neighbors / 2U) / neighbors);
+            img_set_pixel(&blurred, x, y, out_px);
+        }
+    }
+
+    free(img->pixels);
+    img->pixels = blurred.pixels;
+    return true;
+}
