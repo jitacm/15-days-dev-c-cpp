@@ -295,6 +295,22 @@ static bool test_threshold_filter(void) {
     img_free(&img);
     return true;
 }
+static bool test_contrast_filter(void) {
+    Image img;
+    img_init_empty(&img);
+    ASSERT_TRUE(img_allocate(&img, 1, 1, IMG_FMT_PPM_P6), "alloc");
+    ASSERT_TRUE(img_set_pixel(&img, 0, 0, (Pixel){100, 150, 200}), "set px");
+
+    ASSERT_TRUE(!filter_contrast(&img, 101), "contrast above 100 rejected");
+    ASSERT_TRUE(filter_contrast(&img, 100), "contrast +100 percent");
+
+    Pixel p = {0, 0, 0};
+    ASSERT_TRUE(img_get_pixel(&img, 0, 0, &p), "get p");
+    ASSERT_TRUE(p.r == 72 && p.g == 172 && p.b == 255, "contrast values clamped");
+
+    img_free(&img);
+    return true;
+}
 
 int main(void) {
     printf("==================================================\n");
@@ -313,7 +329,7 @@ int main(void) {
     RUN_TEST(test_save_and_reload_pixel_comparison);
     RUN_TEST(test_sepia_filter);
     RUN_TEST(test_threshold_filter);
-
+    RUN_TEST(test_contrast_filter);
     printf("==================================================\n");
     printf("Results: %d / %d tests passed.\n", tests_passed, tests_run);
     printf("==================================================\n");
